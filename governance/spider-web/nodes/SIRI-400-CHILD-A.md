@@ -7,3 +7,7 @@ Define source-of-truth comparison, reconciliation tolerances, missing-record det
 
 ## Verification
 Guidance only; implementation and runtime behavior NOT TESTED.
+Define source-of-truth comparison, reconciliation tolerances, missing-record detection, discrepancy tracking, and authorized correction steps. Preserve original evidence while recording adjustments.
+
+## Verification
+Guidance only; source reconciliation NOT TESTED.
