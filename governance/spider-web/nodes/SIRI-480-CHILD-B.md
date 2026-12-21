@@ -1,0 +1,19 @@
+# SIRI-480 — Child B: Audit Sampling & Gap Reporting
+
+- Parent: [SIRI-480](../../siri-jaal/SIRI-480.md)
+- Upstream lineage: [SIRI-448-CHILD-B](./SIRI-448-CHILD-B.md)
+
+## Control objectives
+1. Preserve an auditable sequence of request, decision, action, and outcome.
+2. Require an accountable owner for exceptions and follow-up.
+3. Define observable acceptance or closure evidence before declaring completion.
+4. Record gaps, limitations, and reassessment triggers.
+
+## Evidence to capture
+- Stable event and artifact identifiers.
+- Actor, action, timestamp, and authority reference.
+- Outcome, exception, and follow-up owner.
+- Review decision and remaining risk.
+
+## Boundaries
+No production records, permissions, or workflows were altered. Runtime and effectiveness: NOT TESTED.
