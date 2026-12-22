@@ -115,3 +115,18 @@ test("documents the CLI boundary and smoke-tests the repository schema", () => {
   assert.equal(report.mode, "READ_ONLY_LOCAL_FILES");
   assert.equal(report.changes.length, 0);
 });
+
+test("classifies the committed synthetic schema diff fixture end to end", () => {
+  const base = resolve("governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-SYNTHETIC-BASE.json");
+  const target = resolve("governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-SYNTHETIC-TARGET.json");
+  const result = spawnSync(process.execPath, [tool, "--base", base, "--target", target], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  const find = (path, keyword) => report.changes.find((item) => item.path === path && item.keyword === keyword);
+  assert.equal(find("/properties/tenant_id", "property")?.classification, "BREAKING");
+  assert.equal(find("/properties/note", "property")?.classification, "ADDITIVE");
+  assert.equal(find("/properties/state/enum", "enum")?.classification, "BREAKING");
+  assert.equal(find("/properties/event_id/minLength", "minLength")?.classification, "POTENTIALLY_BREAKING");
+  assert.equal(find("/properties/amount", "property")?.classification, "BREAKING");
+  assert.equal(find("/additionalProperties", "additionalProperties")?.classification, "POTENTIALLY_BREAKING");
+});
