@@ -56,7 +56,11 @@ function compareEnum(before, after) {
 }
 
 function classifyKeyword(keyword, before, after) {
-  if (keyword === "enum") {\n    if (!Array.isArray(before) && Array.isArray(after)) return "POTENTIALLY_BREAKING";\n    if (Array.isArray(before) && !Array.isArray(after)) return "ADDITIVE";\n    return compareEnum(before, after);\n  }
+  if (keyword === "enum") {
+    if (!Array.isArray(before) && Array.isArray(after)) return "POTENTIALLY_BREAKING";
+    if (Array.isArray(before) && !Array.isArray(after)) return "ADDITIVE";
+    return compareEnum(before, after);
+  }
   if (keyword === "type" || keyword === "const") return "POTENTIALLY_BREAKING";
   if (keyword === "additionalProperties") {
     if ((before === true || before === undefined) && after === false) return "POTENTIALLY_BREAKING";
@@ -65,15 +69,18 @@ function classifyKeyword(keyword, before, after) {
   }
   const tighterWhenGreater = new Set(["minimum", "exclusiveMinimum", "minLength", "minItems", "minProperties"]);
   const tighterWhenSmaller = new Set(["maximum", "exclusiveMaximum", "maxLength", "maxItems", "maxProperties"]);
+  if (tighterWhenGreater.has(keyword) && before === undefined && typeof after === "number") return "POTENTIALLY_BREAKING";
+  if (tighterWhenGreater.has(keyword) && typeof before === "number" && after === undefined) return "ADDITIVE";
   if (tighterWhenGreater.has(keyword) && typeof before === "number" && typeof after === "number") {
     return after > before ? "POTENTIALLY_BREAKING" : "ADDITIVE";
   }
+  if (tighterWhenSmaller.has(keyword) && before === undefined && typeof after === "number") return "POTENTIALLY_BREAKING";
+  if (tighterWhenSmaller.has(keyword) && typeof before === "number" && after === undefined) return "ADDITIVE";
   if (tighterWhenSmaller.has(keyword) && typeof before === "number" && typeof after === "number") {
     return after < before ? "POTENTIALLY_BREAKING" : "ADDITIVE";
   }
   return "SEMANTIC_CHANGE";
 }
-
 function diffSchemas(base, target) {
   const changes = [];
   const add = (path, keyword, before, after, classification) => {
