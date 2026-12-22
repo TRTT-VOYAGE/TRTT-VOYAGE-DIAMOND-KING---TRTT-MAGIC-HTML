@@ -209,3 +209,21 @@ test("CI workflow runs and watches the offline schema-diff contract on PR and ma
   }
   assert.match(workflow, /node --test scripts\/test-siri-1364-review-contract\.mjs scripts\/test-siri-1364-schema-diff\.mjs/);
 });
+
+
+test("schema deprecation policy preserves consumer, evidence, and rollback gates", () => {
+  const policy = read("governance/spider-web/acceptance/SIRI-1364-SCHEMA-DEPRECATION-SUNSET-POLICY.md");
+  for (const phrase of [
+    "PROPOSED — NOT IMPLEMENTED OR EXECUTED",
+    "Unknown consumers block removal",
+    "immutable schema digest",
+    "consumer notice",
+    "sunset date, timezone, and effective boundary",
+    "rollback plan",
+    "append-only",
+    "NOT TESTED",
+    "does not implement a retirement controller"
+  ]) {
+    assert.ok(policy.toLowerCase().includes(phrase.toLowerCase()), `policy missing required boundary: ${phrase}`);
+  }
+});
