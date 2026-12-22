@@ -23,8 +23,8 @@ Each input is fingerprinted with SHA-256. Changes are sorted by JSON Pointer pat
 | Optional property added | ADDITIVE |
 | Required member added (declared or undeclared under `properties`) | BREAKING |
 | Existing property removed | BREAKING |
-| Existing required member removed | ADDITIVE |
-| Required member becomes required when added to `required` | BREAKING |
+| Required member removed (declared or undeclared under `properties`) | ADDITIVE |
+
 | Enum narrowed | BREAKING |
 | Enum widened | ADDITIVE |
 | Type or const changed | POTENTIALLY_BREAKING |
