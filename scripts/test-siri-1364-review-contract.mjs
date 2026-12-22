@@ -245,3 +245,34 @@ test("schema validator readiness contract distinguishes execution from design", 
     assert.ok(readiness.toLowerCase().includes(phrase.toLowerCase()), `readiness contract missing boundary: ${phrase}`);
   }
 });
+
+
+test("negative validation catalog distinguishes proposed expectations from executed results", () => {
+  const catalog = read("governance/spider-web/acceptance/SIRI-1364-NEGATIVE-VALIDATION-FIXTURE-CATALOG.md");
+  for (const phrase of [
+    "PROPOSED — SYNTHETIC CASES NOT EXECUTED",
+    "MISSING-EVENT-ID-001",
+    "INVALID-OUTCOME-001",
+    "MALFORMED-TIMESTAMP-001",
+    "UNSUPPORTED-VERSION-001",
+    "INVALID-EVIDENCE-LOCATOR-001",
+    "WRITE-MODE-001",
+    "UNKNOWN-FRESHNESS-001",
+    "NOT RUN",
+    "NOT TESTED"
+  ]) assert.ok(catalog.includes(phrase), `negative catalog missing: ${phrase}`);
+});
+
+test("CI evidence template binds every result to exact commit and attempt", () => {
+  const record = read("governance/spider-web/acceptance/SIRI-1364-CI-VALIDATION-EVIDENCE-RECORD.md");
+  for (const phrase of [
+    "PROPOSED TEMPLATE — NO RUN CLAIMED",
+    "Exact head commit SHA",
+    "workflow-definition revision",
+    "run ID, and attempt number",
+    "SHA-256 digest",
+    "A rerun creates a distinct attempt",
+    "older head does not validate a newer head",
+    "NOT TESTED"
+  ]) assert.ok(record.toLowerCase().includes(phrase.toLowerCase()), `evidence template missing: ${phrase}`);
+});
