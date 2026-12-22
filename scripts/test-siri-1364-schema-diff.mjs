@@ -130,3 +130,28 @@ test("classifies the committed synthetic schema diff fixture end to end", () => 
   assert.equal(find("/properties/amount", "property")?.classification, "BREAKING");
   assert.equal(find("/additionalProperties", "additionalProperties")?.classification, "POTENTIALLY_BREAKING");
 });
+
+
+test("ignores JSON object key ordering when comparing nested schema objects", () => {
+  const base = { type: "object", properties: { profile: { type: "object", properties: { first: { type: "string" }, second: { type: "number" } } } } };
+  const target = { properties: { profile: { properties: { second: { type: "number" }, first: { type: "string" } }, type: "object" } }, type: "object" };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.parsed.changes, []);
+});
+
+test("treats enum values as an unordered set", () => {
+  const base = { type: "object", properties: { state: { enum: ["READY", "DONE"] } } };
+  const target = { type: "object", properties: { state: { enum: ["DONE", "READY"] } } };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.parsed.changes.filter((item) => item.keyword === "enum").length, 0);
+});
+
+test("escapes JSON Pointer property names containing slash and tilde", () => {
+  const base = { type: "object", properties: { "a/b~c": { type: "string" } } };
+  const target = { type: "object", properties: { "a/b~c": { type: "number" } } };
+  const result = runDiff(base, target);
+  if (result.status !== 0) throw new Error(JSON.stringify({ status: result.status, stderr: result.stderr, stdout: result.stdout, error: result.error?.message }));
+  assert.ok(result.parsed.changes.some((item) => item.path === "/properties/a~1b~0c/type"));
+});
