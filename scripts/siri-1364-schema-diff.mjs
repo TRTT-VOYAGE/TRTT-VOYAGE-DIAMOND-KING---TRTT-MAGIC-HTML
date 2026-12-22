@@ -56,11 +56,11 @@ function compareEnum(before, after) {
 }
 
 function classifyKeyword(keyword, before, after) {
-  if (keyword === "enum") return compareEnum(before, after);
+  if (keyword === "enum") {\n    if (!Array.isArray(before) && Array.isArray(after)) return "POTENTIALLY_BREAKING";\n    if (Array.isArray(before) && !Array.isArray(after)) return "ADDITIVE";\n    return compareEnum(before, after);\n  }
   if (keyword === "type" || keyword === "const") return "POTENTIALLY_BREAKING";
   if (keyword === "additionalProperties") {
-    if (before === true && after === false) return "POTENTIALLY_BREAKING";
-    if (before === false && after === true) return "ADDITIVE";
+    if ((before === true || before === undefined) && after === false) return "POTENTIALLY_BREAKING";
+    if (before === false && (after === true || after === undefined)) return "ADDITIVE";
     return "SEMANTIC_CHANGE";
   }
   const tighterWhenGreater = new Set(["minimum", "exclusiveMinimum", "minLength", "minItems", "minProperties"]);
@@ -110,7 +110,7 @@ function diffSchemas(base, target) {
       }
     }
 
-    const handled = new Set(["properties", "required", "items"]);
+    const handled = new Set(["properties", "required"]);
     const metadata = new Set(["$schema", "$id", "$comment", "title", "description", "examples", "default", "deprecated", "readOnly", "writeOnly"]);
     const keywords = [...new Set([...Object.keys(oldNode), ...Object.keys(newNode)])].sort();
     for (const keyword of keywords) {
@@ -121,7 +121,7 @@ function diffSchemas(base, target) {
       if (keyword === "items" && hasOld && hasNew && oldNode.items && newNode.items && typeof oldNode.items === "object" && typeof newNode.items === "object") {
         walk(oldNode.items, newNode.items, pointer(currentPath, "items"));
       } else {
-        const classification = !hasOld ? "ADDITIVE" : !hasNew ? "POTENTIALLY_BREAKING" : classifyKeyword(keyword, oldNode[keyword], newNode[keyword]);
+        const classification = classifyKeyword(keyword, hasOld ? oldNode[keyword] : undefined, hasNew ? newNode[keyword] : undefined);
         add(pointer(currentPath, keyword), keyword, oldNode[keyword], newNode[keyword], classification);
       }
     }
