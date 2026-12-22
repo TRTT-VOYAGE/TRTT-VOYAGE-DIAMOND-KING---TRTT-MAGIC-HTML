@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1401.md", a="governance/spider-web/nodes/SIRI-1401-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1401-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1401.md", wf=".github/workflows/siri-1401-change-configuration.yml";
+test("parent links exactly two existing children",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("change authorization requires impact and rollback assessment",()=>{const d=read(parent)+read(a);for(const id of ["CHANGE-APPROVAL-MISSING-001","CHANGE-IMPACT-UNASSESSED-001","CHANGE-ROLLBACK-UNDEFINED-001","EMERGENCY-CHANGE-NO-RETRO-REVIEW-001"])assert.ok(d.includes(id),id);assert.match(d,/append-only/i);});
+test("release verification covers evidence and baseline drift",()=>{const d=read(parent)+read(b);for(const id of ["CHANGE-TEST-EVIDENCE-MISSING-001","CONFIG-BASELINE-DRIFT-UNREVIEWED-001","CONFIG-OWNER-MISSING-001","RELEASE-SCOPE-DEVIATION-001","RELEASE-OUTCOME-UNVERIFIED-001"])assert.ok(d.includes(id),id);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1400/);assert.match(d,/SIRI-1401/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1401-change-configuration\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
