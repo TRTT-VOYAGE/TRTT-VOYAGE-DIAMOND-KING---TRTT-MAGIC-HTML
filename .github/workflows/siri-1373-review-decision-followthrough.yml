@@ -1,0 +1,26 @@
+name: SIRI-1373 Review Decision Follow-through Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1373-review-decision-followthrough.yml"
+      - "scripts/test-siri-1373-review-decision-followthrough.mjs"
+      - "governance/siri-jaal/SIRI-1373.md"
+      - "governance/spider-web/nodes/SIRI-1373-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1373.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1373-review-decision-followthrough-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1373-review-decision-followthrough.mjs
