@@ -148,3 +148,30 @@ test("CI evidence register distinguishes tested and untested PRs without oversta
   assert.match(register, /do not execute the synthetic schema examples as production validation/i);
   assert.match(register, /Owner retains final authority/i);
 });
+
+
+test("CI evidence register rows bind complete revision and workflow evidence", () => {
+  const register = read(acceptance + "SIRI-1364-CI-EVIDENCE-REGISTER-2026-12-22.md");
+  const rows = register.split("\n").filter((line) => /^\\| #\\d+ \\|/.test(line));
+  assert.equal(rows.length, 4, "register must contain exactly the four declared PR evidence rows");
+
+  const seen = new Set();
+  for (const line of rows) {
+    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    assert.equal(cells.length, 6, "each evidence row must preserve all six columns");
+    const [pr, change, headSha, mergeSha, workflowEvidence, result] = cells;
+    assert.match(pr, /^#\\d+$/);
+    assert.ok(change.length > 0, "change description must not be empty");
+    assert.match(headSha, /^\`[a-f0-9]{40}\`$/, "head SHA must be a full Git commit identifier");
+    assert.match(mergeSha, /^\`[a-f0-9]{40}\`$/, "merge SHA must be a full Git commit identifier");
+    assert.ok(!seen.has(pr), `duplicate PR evidence row: ${pr}`);
+    seen.add(pr);
+
+    if (result === "PASS") {
+      assert.match(workflowEvidence, /Run \`\\d+\`/);
+    } else {
+      assert.equal(result, "CI NOT TESTED");
+      assert.match(workflowEvidence, /No pull-request workflow run returned for this head SHA/);
+    }
+  }
+});
