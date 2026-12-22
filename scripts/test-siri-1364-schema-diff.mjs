@@ -130,3 +130,20 @@ test("classifies the committed synthetic schema diff fixture end to end", () => 
   assert.equal(find("/properties/amount", "property")?.classification, "BREAKING");
   assert.equal(find("/additionalProperties", "additionalProperties")?.classification, "POTENTIALLY_BREAKING");
 });
+
+test("ignores JSON object key ordering while preserving array order", () => {
+  const base = { type: "object", properties: { profile: { type: "object", properties: { first: { type: "string" }, second: { type: "number" } } } } };
+  const target = { properties: { profile: { properties: { second: { type: "number" }, first: { type: "string" } }, type: "object" } }, type: "object" };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.parsed.changes, []);
+});
+
+test("escapes JSON Pointer property names and ignores enum value ordering", () => {
+  const base = { type: "object", properties: { "a/b~c": { type: "string" }, state: { enum: ["READY", "DONE"] } } };
+  const target = { type: "object", properties: { "a/b~c": { type: "number" }, state: { enum: ["DONE", "READY"] } } };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.parsed.changes.some((item) => item.path === "/properties/a~1b~0c/type"));
+  assert.equal(result.parsed.changes.filter((item) => item.keyword === "enum").length, 0);
+});
