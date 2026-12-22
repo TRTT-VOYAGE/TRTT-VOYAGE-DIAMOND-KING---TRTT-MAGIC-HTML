@@ -1,0 +1,26 @@
+name: SIRI-1398 Compliance Obligations Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1398-compliance-obligations.yml"
+      - "scripts/test-siri-1398-compliance-obligations.mjs"
+      - "governance/siri-jaal/SIRI-1398.md"
+      - "governance/spider-web/nodes/SIRI-1398-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1398.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1398-compliance-obligations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1398-compliance-obligations.mjs
