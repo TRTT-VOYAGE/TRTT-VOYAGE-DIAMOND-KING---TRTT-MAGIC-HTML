@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trttvoyage.com/schemas/siri-1364/schema-sunset-decision-record-1.0.0.json",
+  "title": "SIRI-1364 Schema Sunset Decision Record",
+  "description": "A proposed, append-only decision-record shape. It does not authorize or execute schema retirement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "schema_family", "schema_version", "schema_digest", "recorded_at_utc", "successor", "consumer_inventory", "notice", "sunset", "rollback", "disposition", "limitations"],
+  "properties": {
+    "record_id": { "type": "string", "minLength": 1 },
+    "schema_family": { "type": "string", "minLength": 1 },
+    "schema_version": { "type": "string", "minLength": 1 },
+    "schema_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "recorded_at_utc": { "type": "string", "format": "date-time" },
+    "successor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "compatibility_statement"],
+      "properties": {
+        "reference": { "type": "string", "minLength": 1 },
+        "compatibility_statement": { "type": "string", "minLength": 1 }
+      }
+    },
+    "consumer_inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "known_consumers", "unknown_consumer_risk"],
+      "properties": {
+        "status": { "enum": ["COMPLETE", "PARTIAL", "UNKNOWN"] },
+        "known_consumers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "unknown_consumer_risk": { "type": "string", "minLength": 1 }
+      }
+    },
+    "notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "issued_at_utc", "migration_window"],
+      "properties": {
+        "status": { "enum": ["NOT_ISSUED", "ISSUED", "NOT_APPLICABLE_WITH_REASON"] },
+        "issued_at_utc": { "type": ["string", "null"], "format": "date-time" },
+        "migration_window": { "type": "string", "minLength": 1 }
+      }
+    },
+    "sunset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "timezone", "effective_boundary"],
+      "properties": {
+        "date": { "type": ["string", "null"], "format": "date" },
+        "timezone": { "type": "string", "minLength": 1 },
+        "effective_boundary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan", "read_only_retention"],
+      "properties": {
+        "plan": { "type": "string", "minLength": 1 },
+        "read_only_retention": { "type": "string", "minLength": 1 }
+      }
+    },
+    "disposition": { "enum": ["PROPOSED", "DEFERRED", "BLOCKED", "REVIEW_REQUIRED"] },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}
