@@ -1,0 +1,28 @@
+name: SIRI-1412 Service Level Governance Contract
+
+on:
+  pull_request:
+    paths:
+      - 'governance/siri-jaal/SIRI-1412*'
+      - 'governance/spider-web/nodes/SIRI-1412-*'
+      - 'tests/siri-1412-service-level.test.mjs'
+      - '.github/workflows/siri-1412-service-level.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run deterministic synthetic tests
+        run: node --test tests/siri-1412-service-level.test.mjs
