@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1405.md", a="governance/spider-web/nodes/SIRI-1405-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1405-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1405.md", wf=".github/workflows/siri-1405-third-party-assurance.yml";
+test("parent links exactly two existing children",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("supplier ownership and due diligence gates exist",()=>{const d=read(parent)+read(a);for(const id of ["SUPPLIER-OWNER-MISSING-001","SUPPLIER-SUBPROCESSOR-UNKNOWN-001","SUPPLIER-CLAIM-UNVERIFIED-001","SUPPLIER-CRITICALITY-UNASSESSED-001"])assert.ok(d.includes(id),id);assert.match(d,/append-only/i);});
+test("monitoring, exceptions and exit readiness are covered",()=>{const d=read(parent)+read(b);for(const id of ["SUPPLIER-DUE-DILIGENCE-STALE-001","SUPPLIER-EXCEPTION-EXPIRED-001","SUPPLIER-EXIT-PLAN-MISSING-001","SUPPLIER-CHANGE-NOT-NOTIFIED-001","SUPPLIER-MONITORING-GAP-001"])assert.ok(d.includes(id),id);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1404/);assert.match(d,/SIRI-1405/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1405-third-party-assurance\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
