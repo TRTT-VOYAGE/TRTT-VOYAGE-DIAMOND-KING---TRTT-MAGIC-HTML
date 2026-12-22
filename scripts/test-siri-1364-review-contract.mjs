@@ -276,3 +276,30 @@ test("CI evidence template binds every result to exact commit and attempt", () =
     "NOT TESTED"
   ]) assert.ok(record.toLowerCase().includes(phrase.toLowerCase()), `evidence template missing: ${phrase}`);
 });
+
+
+test("schema compatibility support window keeps dates, consumers, and rollback explicit", () => {
+  const policy = read("governance/spider-web/acceptance/SIRI-1364-SCHEMA-COMPATIBILITY-SUPPORT-WINDOW.md");
+  for (const phrase of [
+    "PROPOSED — NOT ADOPTED",
+    "immutable schema digest",
+    "supported version set",
+    "sunset date, each with timezone and effective boundary",
+    "COMPLETE, PARTIAL, or UNKNOWN",
+    "unknown or partial consumer inventory blocks routine retirement",
+    "NOT TESTED"
+  ]) assert.ok(policy.toLowerCase().includes(phrase.toLowerCase()), `support-window policy missing: ${phrase}`);
+});
+
+test("emergency retirement guard requires authority, bounded scope, and append-only reversal", () => {
+  const guard = read("governance/spider-web/acceptance/SIRI-1364-EMERGENCY-SCHEMA-RETIREMENT-GUARD.md");
+  for (const phrase of [
+    "PROPOSED — NOT IMPLEMENTED",
+    "explicit authority",
+    "bounded scope",
+    "does not waive required repository reviews",
+    "new append-only decision",
+    "remain BLOCKED",
+    "NOT TESTED"
+  ]) assert.ok(guard.toLowerCase().includes(phrase.toLowerCase()), `emergency guard missing: ${phrase}`);
+});
