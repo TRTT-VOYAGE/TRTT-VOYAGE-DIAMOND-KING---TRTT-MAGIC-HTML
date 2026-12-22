@@ -1,0 +1,25 @@
+name: SIRI-1364 Emergency Retirement Reversal Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1364-emergency-retirement-reversal.yml"
+      - "scripts/test-siri-1364-emergency-retirement-reversal.mjs"
+      - "governance/spider-web/acceptance/SIRI-1364-EMERGENCY-RETIREMENT-REVERSAL.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1364-emergency-retirement-reversal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    name: Validate emergency retirement reversal contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run deterministic document contract tests
+        run: node --test scripts/test-siri-1364-emergency-retirement-reversal.mjs
