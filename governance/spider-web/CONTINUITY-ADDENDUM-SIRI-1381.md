@@ -10,8 +10,8 @@ Exactly two child nodes:
 - [Child A — Action Plan Design & Ownership](./nodes/SIRI-1381-CHILD-A.md)
 - [Child B — Progress Verification & Escalation](./nodes/SIRI-1381-CHILD-B.md)
 
-## Dependency
-Stacked on PR #472 — SIRI-1380. This PR targets the SIRI-1380 branch, not main. Do not merge independently of #472 and all upstream dependencies.
+## Mainline recovery
+Upstream governance record: SIRI-1380. This recovery branch is based directly on `main` and restores the six SIRI-1381 artifacts previously merged only into the SIRI-1380 feature branch. PR #474 is retained as historical lineage evidence; this recovery has no stacked-branch dependency.
 
 ## Preservation and scope
 Append-only: six new files intended; zero deletions. Synthetic fixtures and least-privilege read-only CI only. No live remediation, ticket creation, notification, risk acceptance, or production control change. Human Owner review required.
