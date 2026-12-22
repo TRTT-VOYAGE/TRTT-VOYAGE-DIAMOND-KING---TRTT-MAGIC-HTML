@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1399.md", a="governance/spider-web/nodes/SIRI-1399-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1399-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1399.md", wf=".github/workflows/siri-1399-data-governance.yml";
+test("parent links exactly two existing children",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("ownership, classification and quality controls are explicit",()=>{const d=read(parent)+read(a);for(const id of ["DATA-ASSET-OWNER-MISSING-001","DATA-CLASSIFICATION-UNKNOWN-001","DATA-PURPOSE-UNJUSTIFIED-001","DATA-QUALITY-THRESHOLD-MISSING-001"])assert.ok(d.includes(id),id);assert.match(d,/append-only/i);});
+test("privacy and retention controls block unverified actions",()=>{const d=read(parent)+read(b);for(const id of ["DATA-ACCESS-OVERBROAD-001","DATA-RETENTION-UNDEFINED-001","DATA-REQUEST-IDENTITY-UNVERIFIED-001","DATA-TRANSFER-REVIEW-MISSING-001","DATA-DISPOSAL-NO-AUTHORITY-001"])assert.ok(d.includes(id),id);assert.match(d,/No real privacy request or deletion is executed/);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1398/);assert.match(d,/SIRI-1399/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1399-data-governance\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
