@@ -1,0 +1,21 @@
+name: Genesis Spider Web Graph
+
+on:
+  pull_request:
+    paths:
+      - "genesis/spider-web-graph.json"
+      - "scripts/test-genesis-spider-web-graph.mjs"
+      - ".github/workflows/genesis-spider-web-graph.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  graph-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node scripts/test-genesis-spider-web-graph.mjs
