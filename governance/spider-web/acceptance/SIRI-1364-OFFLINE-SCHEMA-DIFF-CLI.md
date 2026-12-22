@@ -37,7 +37,7 @@ These are review signals, not universal compatibility proofs. The report retains
 
 ## Supported structural surface
 
-The current implementation recursively compares object `properties`, `required` membership, object/array `items`, `type`, `enum`, `const`, `additionalProperties`, and common numeric, string, array, and object-size constraints.
+The current implementation recursively compares object `properties`, `required` membership, object/array `items`, object-valued `additionalProperties`, `type`, `enum`, `const`, and common numeric, string, array, and object-size constraints.
 
 ## Explicit limitations
 
