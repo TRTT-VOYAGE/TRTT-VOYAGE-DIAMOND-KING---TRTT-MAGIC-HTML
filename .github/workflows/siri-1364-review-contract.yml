@@ -12,6 +12,11 @@ on:
       - "governance/siri-jaal/SIRI-1365.md"
       - "governance/spider-web/nodes/SIRI-1365-CHILD-*.md"
       - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1365.md"
+      - ".github/workflows/siri-1366-adapter-qualification.yml"
+      - "scripts/test-siri-1366-adapter-qualification.mjs"
+      - "governance/siri-jaal/SIRI-1366.md"
+      - "governance/spider-web/nodes/SIRI-1366-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1366.md"
   push:
     branches:
       - main
@@ -25,6 +30,11 @@ on:
       - "governance/siri-jaal/SIRI-1365.md"
       - "governance/spider-web/nodes/SIRI-1365-CHILD-*.md"
       - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1365.md"
+      - ".github/workflows/siri-1366-adapter-qualification.yml"
+      - "scripts/test-siri-1366-adapter-qualification.mjs"
+      - "governance/siri-jaal/SIRI-1366.md"
+      - "governance/spider-web/nodes/SIRI-1366-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1366.md"
 
 permissions:
   contents: read
@@ -47,3 +57,4 @@ jobs:
         run: |
           node --test scripts/test-siri-1364-review-contract.mjs
           node --test scripts/test-siri-1365-adapter-contract.mjs
+          node --test scripts/test-siri-1366-adapter-qualification.mjs
