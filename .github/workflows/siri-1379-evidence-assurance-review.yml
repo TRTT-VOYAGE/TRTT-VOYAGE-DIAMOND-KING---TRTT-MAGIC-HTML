@@ -1,0 +1,26 @@
+name: SIRI-1379 Evidence Assurance Review Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1379-evidence-assurance-review.yml"
+      - "scripts/test-siri-1379-evidence-assurance-review.mjs"
+      - "governance/siri-jaal/SIRI-1379.md"
+      - "governance/spider-web/nodes/SIRI-1379-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1379.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1379-evidence-assurance-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1379-evidence-assurance-review.mjs
