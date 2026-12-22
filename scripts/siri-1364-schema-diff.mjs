@@ -157,8 +157,14 @@ function diffSchemas(base, target) {
       const hasOld = Object.prototype.hasOwnProperty.call(oldNode, keyword);
       const hasNew = Object.prototype.hasOwnProperty.call(newNode, keyword);
       if (sameKeyword(keyword, hasOld ? oldNode[keyword] : undefined, hasNew ? newNode[keyword] : undefined)) continue;
-      if (keyword === "items" && hasOld && hasNew && oldNode.items && newNode.items && typeof oldNode.items === "object" && typeof newNode.items === "object") {
-        walk(oldNode.items, newNode.items, pointer(currentPath, "items"));
+      if (
+        (keyword === "items" || keyword === "additionalProperties") &&
+        hasOld && hasNew &&
+        oldNode[keyword] && newNode[keyword] &&
+        typeof oldNode[keyword] === "object" && !Array.isArray(oldNode[keyword]) &&
+        typeof newNode[keyword] === "object" && !Array.isArray(newNode[keyword])
+      ) {
+        walk(oldNode[keyword], newNode[keyword], pointer(currentPath, keyword));
       } else {
         const classification = classifyKeyword(keyword, hasOld ? oldNode[keyword] : undefined, hasNew ? newNode[keyword] : undefined);
         add(pointer(currentPath, keyword), keyword, oldNode[keyword], newNode[keyword], classification);
