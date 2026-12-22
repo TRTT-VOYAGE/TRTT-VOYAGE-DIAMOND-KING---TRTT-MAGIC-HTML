@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1402.md", a="governance/spider-web/nodes/SIRI-1402-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1402-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1402.md", wf=".github/workflows/siri-1402-service-operations.yml";
+test("parent links exactly two existing children",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("service ownership and objectives are governed",()=>{const d=read(parent)+read(a);for(const id of ["SERVICE-OWNER-MISSING-001","SERVICE-SLO-UNDEFINED-001","SERVICE-DEPENDENCY-UNKNOWN-001","SERVICE-SCOPE-CONFLICT-001"])assert.ok(d.includes(id),id);assert.match(d,/append-only/i);});
+test("availability and capacity evidence are qualified",()=>{const d=read(parent)+read(b);for(const id of ["AVAILABILITY-EVIDENCE-MISSING-001","CAPACITY-THRESHOLD-BREACHED-001","SERVICE-EXCEPTION-UNAPPROVED-001","AVAILABILITY-DATA-GAP-001","CAPACITY-FORECAST-STALE-001"])assert.ok(d.includes(id),id);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1401/);assert.match(d,/SIRI-1402/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1402-service-operations\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
