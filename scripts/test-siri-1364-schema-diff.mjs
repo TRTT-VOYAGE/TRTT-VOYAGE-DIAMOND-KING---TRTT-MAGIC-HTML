@@ -214,3 +214,19 @@ test("detects required membership changes even when properties are not declared"
   assert.equal(removed.status, 0, removed.stderr);
   assert.ok(removed.parsed.changes.some((item) => item.path === "/required/external" && item.classification === "ADDITIVE"));
 });
+
+
+test("treats JSON Schema type unions as unordered sets", () => {
+  const base = { type: "object", properties: { value: { type: ["string", "null"] } } };
+  const reordered = { type: "object", properties: { value: { type: ["null", "string"] } } };
+  const singletonArray = { type: "object", properties: { value: { type: ["string"] } } };
+  const singleType = { type: "object", properties: { value: { type: "string" } } };
+
+  const reorderedResult = runDiff(base, reordered);
+  assert.equal(reorderedResult.status, 0, reorderedResult.stderr);
+  assert.deepEqual(reorderedResult.parsed.changes, []);
+
+  const singletonResult = runDiff(singleType, singletonArray);
+  assert.equal(singletonResult.status, 0, singletonResult.stderr);
+  assert.deepEqual(singletonResult.parsed.changes, []);
+});
