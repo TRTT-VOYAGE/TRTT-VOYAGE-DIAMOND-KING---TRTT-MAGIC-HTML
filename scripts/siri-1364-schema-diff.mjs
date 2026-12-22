@@ -118,7 +118,6 @@ function diffSchemas(base, target) {
     const oldRequired = new Set(Array.isArray(oldNode.required) ? oldNode.required : []);
     const newRequired = new Set(Array.isArray(newNode.required) ? newNode.required : []);
     for (const name of [...new Set([...oldRequired, ...newRequired])].sort()) {
-      if (!Object.prototype.hasOwnProperty.call(oldProps, name) || !Object.prototype.hasOwnProperty.call(newProps, name)) continue;
       if (oldRequired.has(name) !== newRequired.has(name)) {
         add(pointer(pointer(currentPath, "required"), name), "required", oldRequired.has(name), newRequired.has(name), newRequired.has(name) ? "BREAKING" : "ADDITIVE");
       }
