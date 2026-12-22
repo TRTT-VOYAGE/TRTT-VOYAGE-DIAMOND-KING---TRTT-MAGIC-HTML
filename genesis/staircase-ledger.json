@@ -16,24 +16,24 @@
     {
       "id": "GENESIS-CHILD-WEB-001",
       "parent_id": "GENESIS-000",
-      "status": "proposed",
+      "status": "merged",
       "base_ref": "main",
       "base_sha": "959df76c875e00fdd4c25310d5945081f1ba2520",
-      "head_sha": null,
-      "merge_sha": null,
-      "verification": "NOT TESTED",
-      "next_gate": "Exact-head graph-integrity workflow must PASS before merge"
+      "head_sha": "9480d353f9147b0de57277618e98cc2aec2a8202",
+      "merge_sha": "c0a631c08b17b5317f971c8d3c6a24a2a9cda1ba",
+      "verification": "graph-integrity: PASS; contract-test: PASS",
+      "next_gate": "Extend lineage evidence without weakening graph integrity"
     },
     {
       "id": "GENESIS-CHILD-STAIR-001",
       "parent_id": "GENESIS-000",
-      "status": "proposed",
+      "status": "merged",
       "base_ref": "main",
       "base_sha": "959df76c875e00fdd4c25310d5945081f1ba2520",
-      "head_sha": null,
-      "merge_sha": null,
-      "verification": "NOT TESTED",
-      "next_gate": "Exact-head staircase-ledger workflow must PASS before merge"
+      "head_sha": "be221dcc1000bc512b72a27caefd5cf88a70d438",
+      "merge_sha": "b06de1fd627f1bdcfbc20d50293c499147aaa7b7",
+      "verification": "staircase-ledger: PASS; contract-test: PASS",
+      "next_gate": "Record subsequent descendants only after verified merge"
     }
   ]
 }
