@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trttvoyage.com/schemas/siri-1364/schema-diff-report-1.0.0.json",
+  "title": "SIRI-1364 Offline Schema Diff Report",
+  "description": "Output contract for the bounded local structural schema diff CLI; not a compatibility approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tool", "mode", "base", "target", "changes", "summary", "limitations"],
+  "properties": {
+    "tool": { "const": "SIRI-1364 offline JSON Schema structural diff" },
+    "mode": { "const": "READ_ONLY_LOCAL_FILES" },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "keyword", "before", "after", "classification"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "keyword": { "type": "string", "minLength": 1 },
+          "before": {},
+          "after": {},
+          "classification": {
+            "enum": ["BREAKING", "POTENTIALLY_BREAKING", "SEMANTIC_CHANGE", "ADDITIVE"]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["BREAKING", "POTENTIALLY_BREAKING", "SEMANTIC_CHANGE", "ADDITIVE"],
+      "properties": {
+        "BREAKING": { "type": "integer", "minimum": 0 },
+        "POTENTIALLY_BREAKING": { "type": "integer", "minimum": 0 },
+        "SEMANTIC_CHANGE": { "type": "integer", "minimum": 0 },
+        "ADDITIVE": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+  }
+}
