@@ -62,6 +62,13 @@ function compareEnum(before, after) {
   if (widened) return "ADDITIVE";
   return "SEMANTIC_CHANGE";
 }
+
+function sameType(left, right) {
+  const values = (value) => new Set(Array.isArray(value) ? value : [value]);
+  const oldTypes = values(left);
+  const newTypes = values(right);
+  return oldTypes.size === newTypes.size && [...oldTypes].every((value) => newTypes.has(value));
+}
 function classifyKeyword(keyword, before, after) {
   if (keyword === "enum") {
     if (!Array.isArray(before) && Array.isArray(after)) return "POTENTIALLY_BREAKING";
@@ -130,7 +137,7 @@ function diffSchemas(base, target) {
       if (handled.has(keyword) || metadata.has(keyword)) continue;
       const hasOld = Object.prototype.hasOwnProperty.call(oldNode, keyword);
       const hasNew = Object.prototype.hasOwnProperty.call(newNode, keyword);
-      if (hasOld === hasNew && (keyword === "enum" ? compareEnum(oldNode[keyword], newNode[keyword]) === "UNCHANGED" : same(oldNode[keyword], newNode[keyword]))) continue;
+      if (hasOld === hasNew && (keyword === "enum" ? compareEnum(oldNode[keyword], newNode[keyword]) === "UNCHANGED" : keyword === "type" ? sameType(oldNode[keyword], newNode[keyword]) : same(oldNode[keyword], newNode[keyword]))) continue;
       if (keyword === "items" && hasOld && hasNew && oldNode.items && newNode.items && typeof oldNode.items === "object" && typeof newNode.items === "object") {
         walk(oldNode.items, newNode.items, pointer(currentPath, "items"));
       } else {
