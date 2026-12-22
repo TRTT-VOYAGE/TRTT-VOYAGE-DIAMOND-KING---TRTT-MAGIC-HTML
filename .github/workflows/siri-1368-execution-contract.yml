@@ -1,0 +1,39 @@
+name: SIRI-1368 Bounded Execution Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1368-execution-contract.yml"
+      - "scripts/test-siri-1368-execution-contract.mjs"
+      - "governance/siri-jaal/SIRI-1368.md"
+      - "governance/spider-web/nodes/SIRI-1368-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1368.md"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/siri-1368-execution-contract.yml"
+      - "scripts/test-siri-1368-execution-contract.mjs"
+      - "governance/siri-jaal/SIRI-1368.md"
+      - "governance/spider-web/nodes/SIRI-1368-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1368.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1368-execution-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    name: Validate SIRI-1368 execution contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Show Node.js version
+        run: node --version
+      - name: Run deterministic execution contract tests
+        run: node --test scripts/test-siri-1368-execution-contract.mjs
