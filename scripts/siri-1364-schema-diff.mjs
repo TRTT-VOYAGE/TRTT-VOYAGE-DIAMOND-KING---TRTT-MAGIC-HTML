@@ -35,8 +35,15 @@ function digest(raw) {
   return createHash("sha256").update(raw, "utf8").digest("hex");
 }
 
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])]));
+  }
+  return value;
+}
 function same(left, right) {
-  return JSON.stringify(left) === JSON.stringify(right);
+  return JSON.stringify(canonical(left)) === JSON.stringify(canonical(right));
 }
 
 function pointer(path, key) {
@@ -46,15 +53,15 @@ function pointer(path, key) {
 
 function compareEnum(before, after) {
   if (!Array.isArray(before) || !Array.isArray(after)) return "SEMANTIC_CHANGE";
-  const oldValues = new Set(before.map((value) => JSON.stringify(value)));
-  const newValues = new Set(after.map((value) => JSON.stringify(value)));
+  const oldValues = new Set(before.map((value) => JSON.stringify(canonical(value))));
+  const newValues = new Set(after.map((value) => JSON.stringify(canonical(value))));
   const narrowed = [...newValues].every((value) => oldValues.has(value));
   const widened = [...oldValues].every((value) => newValues.has(value));
-  if (narrowed && !widened) return "BREAKING";
-  if (widened && !narrowed) return "ADDITIVE";
+  if (narrowed && widened) return "UNCHANGED";
+  if (narrowed) return "BREAKING";
+  if (widened) return "ADDITIVE";
   return "SEMANTIC_CHANGE";
 }
-
 function classifyKeyword(keyword, before, after) {
   if (keyword === "enum") {
     if (!Array.isArray(before) && Array.isArray(after)) return "POTENTIALLY_BREAKING";
@@ -124,7 +131,7 @@ function diffSchemas(base, target) {
       if (handled.has(keyword) || metadata.has(keyword)) continue;
       const hasOld = Object.prototype.hasOwnProperty.call(oldNode, keyword);
       const hasNew = Object.prototype.hasOwnProperty.call(newNode, keyword);
-      if (hasOld === hasNew && same(oldNode[keyword], newNode[keyword])) continue;
+      if (hasOld === hasNew && (keyword === "enum" ? compareEnum(oldNode[keyword], newNode[keyword]) === "UNCHANGED" : same(oldNode[keyword], newNode[keyword]))) continue;
       if (keyword === "items" && hasOld && hasNew && oldNode.items && newNode.items && typeof oldNode.items === "object" && typeof newNode.items === "object") {
         walk(oldNode.items, newNode.items, pointer(currentPath, "items"));
       } else {
