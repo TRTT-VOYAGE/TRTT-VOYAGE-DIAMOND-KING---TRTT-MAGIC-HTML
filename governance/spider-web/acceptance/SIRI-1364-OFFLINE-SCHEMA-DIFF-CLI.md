@@ -1,0 +1,55 @@
+# SIRI-1364 Offline Schema Diff CLI
+
+**Status:** Implemented as a bounded, local-only structural comparison utility.  
+**Command:** `scripts/siri-1364-schema-diff.mjs`  
+**Runtime:** Node.js built-ins only; no package installation.
+
+## Usage
+
+Run from the repository root:
+
+```sh
+node scripts/siri-1364-schema-diff.mjs --base path/to/base.schema.json --target path/to/target.schema.json
+```
+
+The command reads the two explicitly supplied local JSON files and writes a JSON report to standard output. It does not modify either input or create output files.
+
+Each input is fingerprinted with SHA-256. Changes are sorted by JSON Pointer path and keyword so repeated runs over the same byte-identical inputs produce stable ordering.
+
+## Current classification signals
+
+| Change | Classification |
+|---|---|
+| Optional property added | ADDITIVE |
+| Required property added | BREAKING |
+| Existing property removed | BREAKING |
+| Existing property becomes required | BREAKING |
+| Required property becomes optional | ADDITIVE |
+| Enum narrowed | BREAKING |
+| Enum widened | ADDITIVE |
+| Type or const changed | POTENTIALLY_BREAKING |
+| Numeric/string/array/object constraint tightened | POTENTIALLY_BREAKING |
+| Supported constraint loosened | ADDITIVE |
+| `additionalProperties: true` changed to `false` | POTENTIALLY_BREAKING |
+| Other structural keyword change | SEMANTIC_CHANGE |
+
+These are review signals, not universal compatibility proofs. The report retains the before/after values and a JSON Pointer path for each detected change.
+
+## Supported structural surface
+
+The current implementation recursively compares object `properties`, `required` membership, object/array `items`, `type`, `enum`, `const`, `additionalProperties`, and common numeric, string, array, and object-size constraints.
+
+## Explicit limitations
+
+- This is not a complete JSON Schema Draft 2020-12 evaluator or validator.
+- It does not resolve `$ref`, remote references, `allOf`, `anyOf`, `oneOf`, conditional schemas, `patternProperties`, `prefixItems`, or `unevaluatedProperties`.
+- It does not discover producers or consumers, test compatibility, inspect production systems, execute migrations, or approve a schema.
+- It compares local JSON files only. It has no network access and makes no repository or filesystem writes.
+- A result must be reviewed alongside exact revision references, consumer evidence, migration/rollback plans, and security/privacy review before any decision.
+
+## Exit behavior
+
+- Exit code `0`: both JSON inputs parsed and a structural report was emitted.
+- Non-zero exit: invalid arguments, unreadable files, or malformed/non-object JSON input; the error is written to standard error.
+
+**Acceptance boundary:** A successful command means only that this bounded structural comparison completed. It is not a production validation PASS or a schema approval.
