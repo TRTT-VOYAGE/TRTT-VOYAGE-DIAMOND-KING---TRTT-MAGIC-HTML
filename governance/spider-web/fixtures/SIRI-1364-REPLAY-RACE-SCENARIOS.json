@@ -1,0 +1,38 @@
+{
+  "status": "SYNTHETIC_SCENARIOS_NOT_EXECUTED",
+  "parent_pr": 306,
+  "lineage": "SIRI-1364 -> #304 -> #306 -> grandchild B",
+  "scenarios": [
+    {
+      "id": "RACE-001",
+      "given": "Two deliveries share source scope, event ID, and canonical digest.",
+      "expected": "One logical event classification; retain both delivery attempts."
+    },
+    {
+      "id": "RACE-002",
+      "given": "Concurrent deliveries share a key but have different canonical digests.",
+      "expected": "CONFLICTING; no automatic winner."
+    },
+    {
+      "id": "RACE-003",
+      "given": "Retry is observed before original acknowledgement.",
+      "expected": "Link attempts; infer no completion from ordering."
+    },
+    {
+      "id": "RACE-004",
+      "given": "Later retrieval has an earlier source timestamp.",
+      "expected": "Preserve both timestamps and mark ordering uncertainty."
+    },
+    {
+      "id": "RACE-005",
+      "given": "Observer restarts between read and classification.",
+      "expected": "Do not claim exactly-once behavior without atomicity evidence."
+    },
+    {
+      "id": "RACE-006",
+      "given": "Persistence acknowledgement is ambiguous.",
+      "expected": "Record UNKNOWN; no source retry."
+    }
+  ],
+  "boundary": "Synthetic planning cases only; no concurrency test, database, observer, locking, scheduler, or retry engine is included."
+}
