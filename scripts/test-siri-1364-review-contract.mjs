@@ -128,3 +128,18 @@ test("CI workflow remains least-privilege and has no deployment or auto-merge pa
   assert.doesNotMatch(workflow, /contents:\s*write|pull-requests:\s*write|actions:\s*write|write-all/i);
   assert.doesNotMatch(workflow, /workflow_dispatch|workflow_run|pull_request_target|deploy|auto-merge/i);
 });
+
+
+test("CI evidence register distinguishes tested and untested PRs without overstating runtime coverage", () => {
+  const register = read(acceptance + "SIRI-1364-CI-EVIDENCE-REGISTER-2026-12-22.md");
+  for (const id of ["#416", "#417", "#418", "#419"]) {
+    assert.ok(register.includes(id), `evidence register missing ${id}`);
+  }
+  assert.match(register, /#416[^\\n]*CI NOT TESTED/);
+  assert.match(register, /#417[^\\n]*CI NOT TESTED/);
+  assert.match(register, /#418[^\\n]*PASS/);
+  assert.match(register, /#419[^\\n]*PASS/);
+  assert.match(register, /No pull-request workflow run returned for this head SHA/);
+  assert.match(register, /does not execute the synthetic schema examples as production validation/i);
+  assert.match(register, /Owner retains final authority/i);
+});
