@@ -40,7 +40,7 @@ test("permit envelope binds exact identity, scope, expiry, and human approval", 
 
 test("runtime guardrails deny mutation and enforce bounded execution", () => {
   const doc = read(childB);
-  for (const term of ["read-only", "duration", "request count", "page count", "bytes", "retry budget", "RUNTIME-WRITE-001", "RUNTIME-REVOKE-001", "UNKNOWN and DENY"]) {
+  for (const term of ["read-only", "duration", "request count", "page count", "bytes", "retry budget", "RUNTIME-WRITE-001", "RUNTIME-REVOKE-001", "UNKNOWN means no dispatch"]) {
     assert.ok(doc.toLowerCase().includes(term.toLowerCase()), `missing runtime control: ${term}`);
   }
   assert.match(doc, /NOT IMPLEMENTED \/ NOT TESTED/);
