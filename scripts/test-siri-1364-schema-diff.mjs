@@ -201,3 +201,16 @@ test("diff output conforms to the declared report contract and summary counts", 
   assert.ok(report.limitations.length >= limitationsContract.minItems);
   assert.ok(report.limitations.every((item) => typeof item === "string" && item.length > 0));
 });
+
+
+test("detects required membership changes even when properties are not declared", () => {
+  const base = { type: "object", required: ["existing"] };
+  const target = { type: "object", required: ["existing", "external"] };
+  const added = runDiff(base, target);
+  assert.equal(added.status, 0, added.stderr);
+  assert.ok(added.parsed.changes.some((item) => item.path === "/required/external" && item.classification === "BREAKING"));
+
+  const removed = runDiff(target, base);
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.ok(removed.parsed.changes.some((item) => item.path === "/required/external" && item.classification === "ADDITIVE"));
+});
