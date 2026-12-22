@@ -14,7 +14,7 @@ node scripts/siri-1364-schema-diff.mjs --base path/to/base.schema.json --target 
 
 The command reads the two explicitly supplied local JSON files and writes a JSON report to standard output. It does not modify either input or create output files.
 
-Each input is fingerprinted with SHA-256. Changes are sorted by JSON Pointer path and keyword so repeated runs over the same byte-identical inputs produce stable ordering.
+Each input is fingerprinted with SHA-256. Changes are sorted by JSON Pointer path and keyword so repeated runs over the same byte-identical inputs produce stable ordering. JSON Schema `type` unions are compared as sets, so reordering equivalent type names does not create a false-positive change.
 
 ## Current classification signals
 
