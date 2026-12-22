@@ -10,6 +10,7 @@ on:
       - "scripts/test-siri-1364-schema-sunset-decision-record.mjs"
       - "scripts/test-siri-1364-lifecycle-operations.mjs"
       - "scripts/test-siri-1364-ci-artifact-governance.mjs"
+      - "scripts/test-siri-1364-validation-error-contracts.mjs"
       - "governance/spider-web/acceptance/**"
       - "governance/spider-web/schemas/SIRI-1364-SCHEMA-DIFF-REPORT-1.0.0.schema.json"
       - "governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-REVIEW-WORKED-EXAMPLE.md"
@@ -68,6 +69,6 @@ jobs:
         run: node --version
       - name: Run deterministic contract tests
         run: |
-          node --test scripts/test-siri-1364-review-contract.mjs scripts/test-siri-1364-schema-diff.mjs scripts/test-siri-1364-schema-sunset-decision-record.mjs scripts/test-siri-1364-lifecycle-operations.mjs scripts/test-siri-1364-ci-artifact-governance.mjs
+          node --test scripts/test-siri-1364-review-contract.mjs scripts/test-siri-1364-schema-diff.mjs scripts/test-siri-1364-schema-sunset-decision-record.mjs scripts/test-siri-1364-lifecycle-operations.mjs scripts/test-siri-1364-ci-artifact-governance.mjs scripts/test-siri-1364-validation-error-contracts.mjs
           node --test scripts/test-siri-1365-adapter-contract.mjs
           node --test scripts/test-siri-1366-adapter-qualification.mjs
