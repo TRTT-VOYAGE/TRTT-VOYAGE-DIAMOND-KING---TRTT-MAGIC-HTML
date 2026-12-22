@@ -262,3 +262,22 @@ test("treats omitted, true, and empty schemas as equivalent for items and additi
   assert.equal(emptyResult.status, 0, emptyResult.stderr);
   assert.deepEqual(emptyResult.parsed.changes, []);
 });
+
+
+test("recurses into object-valued additionalProperties schemas", () => {
+  const base = {
+    type: "object",
+    additionalProperties: { type: "string", minLength: 1 }
+  };
+  const target = {
+    type: "object",
+    additionalProperties: { type: "string", minLength: 3 }
+  };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.parsed.changes.some((item) =>
+    item.path === "/additionalProperties/minLength" &&
+    item.keyword === "minLength" &&
+    item.classification === "POTENTIALLY_BREAKING"
+  ));
+});
