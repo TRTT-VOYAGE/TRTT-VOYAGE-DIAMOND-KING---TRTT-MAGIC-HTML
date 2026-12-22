@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1403.md", a="governance/spider-web/nodes/SIRI-1403-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1403-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1403.md", wf=".github/workflows/siri-1403-knowledge-improvement.yml";
+test("parent links exactly two existing children",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("knowledge ownership and validation gates exist",()=>{const d=read(parent)+read(a);for(const id of ["KNOWLEDGE-OWNER-MISSING-001","KNOWLEDGE-SOURCE-UNVERIFIED-001","PROCEDURE-REVIEW-OVERDUE-001","KNOWLEDGE-CONFLICTING-VERSIONS-001"])assert.ok(d.includes(id),id);assert.match(d,/append-only/i);});
+test("learning actions require owners and effectiveness evidence",()=>{const d=read(parent)+read(b);for(const id of ["LESSON-NO-ACTION-OWNER-001","IMPROVEMENT-NO-MEASURE-001","ACTION-OVERDUE-NO-ESCALATION-001","IMPROVEMENT-EVIDENCE-MISSING-001","ACTION-INEFFECTIVE-001"])assert.ok(d.includes(id),id);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1402/);assert.match(d,/SIRI-1403/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1403-knowledge-improvement\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
