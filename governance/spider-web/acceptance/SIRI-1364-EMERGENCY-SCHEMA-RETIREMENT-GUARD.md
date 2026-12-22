@@ -9,7 +9,7 @@ Constrain exceptional schema retirement when continued support creates a materia
 
 ## Required authorization record
 
-Document the affected schema and exact versions, known and unknown consumers, specific risk, supporting evidence, bounded scope, proposed effective boundary, alternatives considered, migration impact, accountable decision-maker, required reviewers, communication plan, rollback/read-only retention limits, and residual risk.
+Document the affected schema and exact versions, known and unknown consumers, specific risk, supporting evidence, bounded scope, proposed effective boundary, alternatives considered, migration impact, accountable decision-maker and explicit authority, required reviewers, communication plan, rollback/read-only retention limits, and residual risk.
 
 ## Guardrails
 
