@@ -26,7 +26,7 @@ test("authorization is purpose-bound, scoped and independently approved", () => 
 
 test("view, export and disclosure remain distinct actions", () => {
   const d = read(parent) + read(b);
-  assert.match(d, /view, retrieve, export, or disclose/i);
+  assert.match(d, /viewing, retrieving, exporting, and disclosing/i);
   assert.ok(d.includes("EXPORT-VIEW-ONLY-001"));
   assert.match(d, /view permission alone is insufficient/i);
 });
