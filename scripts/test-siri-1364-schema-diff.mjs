@@ -147,3 +147,24 @@ test("escapes JSON Pointer property names and ignores enum value ordering", () =
   assert.ok(result.parsed.changes.some((item) => item.path === "/properties/a~1b~0c/type"));
   assert.equal(result.parsed.changes.filter((item) => item.keyword === "enum").length, 0);
 });
+
+test("diff output conforms to the declared report contract and summary counts", () => {
+  const reportSchema = JSON.parse(readFileSync(resolve("governance/spider-web/schemas/SIRI-1364-SCHEMA-DIFF-REPORT-1.0.0.schema.json"), "utf8"));
+  const base = { type: "object", properties: { id: { type: "string" } } };
+  const target = { type: "object", properties: { id: { type: "number" }, note: { type: "string" } } };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  const report = result.parsed;
+  for (const key of reportSchema.required) assert.ok(Object.prototype.hasOwnProperty.call(report, key), `report missing required field: ${key}`);
+  assert.equal(report.tool, reportSchema.properties.tool.const);
+  assert.equal(report.mode, reportSchema.properties.mode.const);
+  for (const side of ["base", "target"]) assert.match(report[side].sha256, /^[a-f0-9]{64}$/);
+  const allowed = new Set(reportSchema.properties.changes.items.properties.classification.enum);
+  for (const change of report.changes) {
+    for (const key of reportSchema.properties.changes.items.required) assert.ok(Object.prototype.hasOwnProperty.call(change, key));
+    assert.ok(allowed.has(change.classification));
+  }
+  for (const classification of reportSchema.properties.summary.required) {
+    assert.equal(report.summary[classification], report.changes.filter((change) => change.classification === classification).length);
+  }
+});
