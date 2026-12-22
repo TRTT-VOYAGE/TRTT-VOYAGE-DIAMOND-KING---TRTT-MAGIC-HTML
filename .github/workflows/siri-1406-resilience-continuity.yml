@@ -1,0 +1,26 @@
+name: SIRI-1406 Resilience Continuity Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1406-resilience-continuity.yml"
+      - "scripts/test-siri-1406-resilience-continuity.mjs"
+      - "governance/siri-jaal/SIRI-1406.md"
+      - "governance/spider-web/nodes/SIRI-1406-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1406.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1406-resilience-continuity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1406-resilience-continuity.mjs
