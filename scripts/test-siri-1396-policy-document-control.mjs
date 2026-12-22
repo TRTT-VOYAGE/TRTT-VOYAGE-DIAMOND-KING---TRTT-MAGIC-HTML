@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1396.md", a="governance/spider-web/nodes/SIRI-1396-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1396-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1396.md", wf=".github/workflows/siri-1396-policy-document-control.yml";
+test("parent links exactly two existing child nodes",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("policy lifecycle requires owner, authority and effective date",()=>{const d=read(parent)+read(a);for(const id of ["DOC-OWNER-MISSING-001","DOC-APPROVAL-AUTHORITY-INVALID-001","DOC-APPROVAL-REVIEWER-CONFLICT-001","DOC-EFFECTIVE-DATE-MISSING-001"])assert.ok(d.includes(id),id);assert.match(d,/append-only/i);});
+test("document control covers version, review, supersession and retention",()=>{const d=read(parent)+read(b);for(const id of ["DOC-VERSION-REGRESSION-001","DOC-REVIEW-OVERDUE-001","DOC-SUPERSEDED-CURRENT-001","DOC-EXCEPTION-NO-EXPIRY-001","DOC-RETENTION-RULE-MISSING-001"])assert.ok(d.includes(id),id);assert.match(d,/NOT TESTED/);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1395/);assert.match(d,/SIRI-1396/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1396-policy-document-control\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
