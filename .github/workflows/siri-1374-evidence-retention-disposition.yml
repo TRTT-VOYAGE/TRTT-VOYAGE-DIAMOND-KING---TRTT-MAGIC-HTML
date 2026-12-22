@@ -1,0 +1,26 @@
+name: SIRI-1374 Evidence Retention Disposition Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1374-evidence-retention-disposition.yml"
+      - "scripts/test-siri-1374-evidence-retention-disposition.mjs"
+      - "governance/siri-jaal/SIRI-1374.md"
+      - "governance/spider-web/nodes/SIRI-1374-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1374.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1374-evidence-retention-disposition-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1374-evidence-retention-disposition.mjs
