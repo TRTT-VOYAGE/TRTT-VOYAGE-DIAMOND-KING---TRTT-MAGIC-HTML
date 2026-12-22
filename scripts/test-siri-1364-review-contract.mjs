@@ -10,6 +10,7 @@ const fixturePath = acceptance + "SIRI-1364-SCHEMA-CONFORMANCE-CASES.json";
 const casesDoc = acceptance + "SIRI-1364-DECISION-AUDIT-RECONCILIATION-TEST-VECTORS.md";
 const runbook = acceptance + "SIRI-1364-DECISION-AUDIT-REVIEWER-EXECUTION-RUNBOOK.md";
 const workedExample = "governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-REVIEW-WORKED-EXAMPLE.md";
+const workflowPath = ".github/workflows/siri-1364-review-contract.yml";
 
 test("synthetic conformance fixture parses and points to an existing schema", () => {
   const fixture = JSON.parse(read(fixturePath));
@@ -115,4 +116,15 @@ test("worked example remains synthetic and cannot imply compatibility approval",
   assert.match(doc, /Illustrative disposition:\*\* BLOCKED/);
   assert.match(doc, /No real source system was inspected/i);
   assert.match(doc, /does not execute schema validation/i);
+});
+
+test("CI workflow remains least-privilege and has no deployment or auto-merge path", () => {
+  const workflow = read(workflowPath);
+  assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/);
+  assert.match(workflow, /pull_request:/);
+  assert.match(workflow, /push:/);
+  assert.match(workflow, /branches:\s*\n\s+- main/);
+  assert.match(workflow, /node --test scripts\/test-siri-1364-review-contract\.mjs/);
+  assert.doesNotMatch(workflow, /contents:\s*write|pull-requests:\s*write|actions:\s*write|write-all/i);
+  assert.doesNotMatch(workflow, /workflow_dispatch|workflow_run|pull_request_target|deploy|auto-merge/i);
 });
