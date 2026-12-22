@@ -129,7 +129,7 @@ test("escapes JSON Pointer property names and compares enum values as an unorder
   const base = { type: "object", properties: { "a/b~c": { type: "string" }, state: { enum: ["READY", "DONE"] } } };
   const target = { type: "object", properties: { "a/b~c": { type: "number" }, state: { enum: ["DONE", "READY"] } } };
   const result = runDiff(base, target);
-  if (result.status !== 0) throw new Error(JSON.stringify({ status: result.status, stderr: result.stderr, stdout: result.stdout, error: result.error?.message }));
+  if (result.status !== 0) { process.stderr.write(`DIAGNOSTIC ${JSON.stringify({ status: result.status, stderr: result.stderr, stdout: result.stdout, error: result.error?.message })}\n`); throw new Error("schema diff subprocess failed"); }
   assert.ok(result.parsed.changes.some((item) => item.path === "/properties/a~1b~0c/type"));
   assert.equal(result.parsed.changes.filter((item) => item.keyword === "enum").length, 0, "enum ordering alone must not create a change");
 });
