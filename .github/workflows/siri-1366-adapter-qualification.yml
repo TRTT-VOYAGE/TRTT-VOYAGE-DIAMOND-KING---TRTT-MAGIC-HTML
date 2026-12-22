@@ -1,0 +1,39 @@
+name: SIRI-1366 Adapter Qualification
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1366-adapter-qualification.yml"
+      - "scripts/test-siri-1366-adapter-qualification.mjs"
+      - "governance/siri-jaal/SIRI-1366.md"
+      - "governance/spider-web/nodes/SIRI-1366-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1366.md"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/siri-1366-adapter-qualification.yml"
+      - "scripts/test-siri-1366-adapter-qualification.mjs"
+      - "governance/siri-jaal/SIRI-1366.md"
+      - "governance/spider-web/nodes/SIRI-1366-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1366.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1366-adapter-qualification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    name: Validate SIRI-1366 qualification contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Show Node.js version
+        run: node --version
+      - name: Run deterministic qualification tests
+        run: node --test scripts/test-siri-1366-adapter-qualification.mjs
