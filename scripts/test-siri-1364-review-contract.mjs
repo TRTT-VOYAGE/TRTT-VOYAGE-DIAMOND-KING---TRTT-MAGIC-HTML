@@ -1,0 +1,118 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = process.cwd();
+const read = (path) => readFileSync(resolve(root, path), "utf8");
+const acceptance = "governance/spider-web/acceptance/";
+const fixturePath = acceptance + "SIRI-1364-SCHEMA-CONFORMANCE-CASES.json";
+const casesDoc = acceptance + "SIRI-1364-DECISION-AUDIT-RECONCILIATION-TEST-VECTORS.md";
+const runbook = acceptance + "SIRI-1364-DECISION-AUDIT-REVIEWER-EXECUTION-RUNBOOK.md";
+const workedExample = "governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-REVIEW-WORKED-EXAMPLE.md";
+
+test("synthetic conformance fixture parses and points to an existing schema", () => {
+  const fixture = JSON.parse(read(fixturePath));
+  assert.equal(fixture.status, "SYNTHETIC_CONFORMANCE_CASES_NOT_EXECUTED");
+  assert.ok(fixture.schema, "schema path must be declared");
+  assert.ok(existsSync(resolve(root, fixture.schema)), "referenced schema must exist");
+  assert.ok(Array.isArray(fixture.cases) && fixture.cases.length > 0);
+  assert.ok(Array.isArray(fixture.notes) && fixture.notes.length > 0);
+});
+
+test("conformance case identifiers are unique and outcomes are controlled", () => {
+  const fixture = JSON.parse(read(fixturePath));
+  const ids = fixture.cases.map((item) => item.id);
+  const allowed = new Set(["ACCEPT", "REJECT", "ACCEPT_WITH_UNKNOWN", "ACCEPT_WITH_LIMITATION"]);
+  assert.equal(new Set(ids).size, ids.length, "duplicate case IDs are not allowed");
+  for (const item of fixture.cases) {
+    assert.match(item.id, /^[A-Z0-9-]+$/);
+    assert.ok(allowed.has(item.expect), `unexpected expected outcome for ${item.id}`);
+    assert.ok(typeof item.reason === "string" && item.reason.trim().length > 0);
+  }
+  for (const requiredId of [
+    "VALID-001",
+    "MISSING-EVENT-ID-001",
+    "WRITE-MODE-001",
+    "INVALID-OUTCOME-001",
+    "UNKNOWN-FRESHNESS-001",
+    "NULL-SOURCE-TIME-001",
+    "EXTRA-FIELD-001",
+  ]) {
+    assert.ok(ids.includes(requiredId), `missing required synthetic case: ${requiredId}`);
+  }
+});
+
+test("decision record preserves revision binding, evidence, and append-only history", () => {
+  const doc = read(acceptance + "SIRI-1364-SCHEMA-DIFF-REVIEW-DECISION-RECORD.md");
+  for (const phrase of [
+    "Base revision",
+    "Target revision",
+    "Immutable reference / digest",
+    "NOT TESTED",
+    "ACCEPT_WITH_MIGRATION",
+    "Supersedes",
+    "Superseded by",
+    "Do not edit historical decisions",
+  ]) {
+    assert.ok(doc.includes(phrase), `decision record missing: ${phrase}`);
+  }
+});
+
+test("decision event template includes causal, authority, and integrity fields", () => {
+  const doc = read(acceptance + "SIRI-1364-SCHEMA-DECISION-AUDIT-EVENT.md");
+  for (const field of [
+    "event_id",
+    "event_type",
+    "occurred_at_utc",
+    "recorded_at_utc",
+    "actor_authority",
+    "prior_event_id",
+    "supersedes_event_id",
+    "integrity_digest",
+  ]) {
+    assert.ok(doc.includes(field), `event template missing: ${field}`);
+  }
+  assert.match(doc, /original remains inspectable/i);
+  assert.match(doc, /NOT IMPLEMENTED/i);
+});
+
+test("state gate prohibits acceptance with missing or untested mandatory evidence", () => {
+  const doc = read(acceptance + "SIRI-1364-SCHEMA-DECISION-STATE-GATE.md");
+  assert.match(doc, /Mandatory gate before acceptance/);
+  assert.match(doc, /NOT TESTED is not a pass/);
+  assert.match(doc, /DEFERRED or UNKNOWN/);
+  assert.match(doc, /No state machine.*implemented/i);
+});
+
+test("reconciliation vector set contains the declared positive and negative controls", () => {
+  const doc = read(casesDoc);
+  for (const id of ["P-01", "P-02", "P-03", "P-04"]) {
+    assert.ok(doc.includes(id), `missing positive vector ${id}`);
+  }
+  for (let i = 1; i <= 14; i += 1) {
+    const id = `N-${String(i).padStart(2, "0")}`;
+    assert.ok(doc.includes(id), `missing negative/uncertainty vector ${id}`);
+  }
+  assert.match(doc, /SYNTHETIC REVIEW FIXTURES; NOT EXECUTED/);
+  assert.match(doc, /No automated test runner/i);
+});
+
+test("reviewer runbook preserves the ten-step manual boundary and Owner authority", () => {
+  const doc = read(runbook);
+  assert.match(doc, /manual operator procedure/i);
+  assert.match(doc, /Owner retains approval and merge authority/i);
+  assert.match(doc, /Do not use synthetic fixture IDs.*production evidence/i);
+  const steps = [...doc.matchAll(/^\d+\.\s+\*\*/gm)].map((match) => match[0]);
+  assert.equal(steps.length, 10, "runbook must retain ten numbered execution steps");
+  assert.match(doc, /does not execute test vectors/i);
+});
+
+test("worked example remains synthetic and cannot imply compatibility approval", () => {
+  const doc = read(workedExample);
+  assert.match(doc, /SYNTHETIC EXAMPLE ONLY; NOT EXECUTED/);
+  assert.match(doc, /SECURITY_BOUNDARY_CHANGE/);
+  assert.match(doc, /Illustrative disposition:\*\* BLOCKED/);
+  assert.match(doc, /No real source system was inspected/i);
+  assert.match(doc, /does not execute schema validation/i);
+});
