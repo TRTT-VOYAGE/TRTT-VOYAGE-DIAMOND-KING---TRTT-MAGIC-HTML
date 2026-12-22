@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/siri-1364-review-contract.yml"
-      - "scripts/test-siri-1364-review-contract.mjs"
+      - "scripts/test-siri-1364-review-contract.mjs"\n      - "scripts/siri-1364-schema-diff.mjs"\n      - "scripts/test-siri-1364-schema-diff.mjs"
       - "governance/spider-web/acceptance/**"
       - "governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-REVIEW-WORKED-EXAMPLE.md"
       - ".github/workflows/siri-1365-adapter-contract.yml"
@@ -55,6 +55,6 @@ jobs:
         run: node --version
       - name: Run deterministic contract tests
         run: |
-          node --test scripts/test-siri-1364-review-contract.mjs
+          node --test scripts/test-siri-1364-review-contract.mjs scripts/test-siri-1364-schema-diff.mjs
           node --test scripts/test-siri-1365-adapter-contract.mjs
           node --test scripts/test-siri-1366-adapter-qualification.mjs
