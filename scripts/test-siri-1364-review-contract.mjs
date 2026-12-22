@@ -205,6 +205,7 @@ test("CI workflow runs and watches the offline schema-diff contract on PR and ma
     assert.ok(section.includes("scripts/test-siri-1364-schema-diff.mjs"));
     assert.ok(section.includes("SIRI-1364-SCHEMA-DIFF-SYNTHETIC-BASE.json"));
     assert.ok(section.includes("SIRI-1364-SCHEMA-DIFF-SYNTHETIC-TARGET.json"));
+    assert.ok(section.includes("SIRI-1364-SCHEMA-DIFF-REPORT-1.0.0.schema.json"));
   }
   assert.match(workflow, /node --test scripts\/test-siri-1364-review-contract\.mjs scripts\/test-siri-1364-schema-diff\.mjs/);
 });
