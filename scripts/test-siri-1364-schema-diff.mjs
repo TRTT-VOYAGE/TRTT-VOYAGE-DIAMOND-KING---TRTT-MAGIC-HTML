@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -101,4 +101,17 @@ test("recurses into array item schemas and flags newly restrictive keywords", ()
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.parsed.changes.some((item) => item.path === "/properties/records/items/type" && item.classification === "POTENTIALLY_BREAKING"));
   assert.ok(result.parsed.changes.some((item) => item.keyword === "additionalProperties" && item.classification === "POTENTIALLY_BREAKING"));
+});
+
+test("documents the CLI boundary and smoke-tests the repository schema", () => {
+  const guide = readFileSync(resolve("governance/spider-web/acceptance/SIRI-1364-OFFLINE-SCHEMA-DIFF-CLI.md"), "utf8");
+  for (const phrase of ["local JSON files", "SHA-256", "not a complete JSON Schema", "does not discover producers or consumers", "no network access"]) {
+    assert.ok(guide.toLowerCase().includes(phrase.toLowerCase()), `CLI guide missing boundary: ${phrase}`);
+  }
+  const schema = resolve("governance/spider-web/schemas/TRTT-LOOP-READ-ONLY-OBSERVATION-1.0.0.schema.json");
+  const result = spawnSync(process.execPath, [tool, "--base", schema, "--target", schema], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.mode, "READ_ONLY_LOCAL_FILES");
+  assert.equal(report.changes.length, 0);
 });
