@@ -303,3 +303,24 @@ test("emergency retirement guard requires authority, bounded scope, and append-o
     "NOT TESTED"
   ]) assert.ok(guard.toLowerCase().includes(phrase.toLowerCase()), `emergency guard missing: ${phrase}`);
 });
+
+
+test("SIRI-1364 pull-request and main-push path filters stay identical", () => {
+  const workflow = read(workflowPath);
+  const lines = workflow.split("\n");
+  const pathsFor = (trigger) => {
+    const start = lines.findIndex((line) => line === `  ${trigger}:`);
+    assert.notEqual(start, -1, `missing ${trigger} trigger`);
+    let end = lines.findIndex((line, index) => index > start && /^  [a-z_]+:$/.test(line));
+    if (end === -1) end = lines.length;
+    const section = lines.slice(start, end);
+    const pathsIndex = section.findIndex((line) => line.trim() === "paths:");
+    assert.notEqual(pathsIndex, -1, `${trigger} must declare paths`);
+    return section.slice(pathsIndex + 1)
+      .map((line) => line.match(/^\s+- "([^"]+)"$/)?.[1])
+      .filter(Boolean)
+      .sort();
+  };
+  assert.deepEqual(pathsFor("push"), pathsFor("pull_request"),
+    "main pushes must watch every path that activates pull-request contract CI");
+});

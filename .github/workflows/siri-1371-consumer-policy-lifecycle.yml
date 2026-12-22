@@ -1,0 +1,26 @@
+name: SIRI-1371 Consumer Policy Lifecycle
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1371-consumer-policy-lifecycle.yml"
+      - "scripts/test-siri-1371-consumer-policy-lifecycle.mjs"
+      - "governance/siri-jaal/SIRI-1371.md"
+      - "governance/spider-web/nodes/SIRI-1371-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1371.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1371-consumer-policy-lifecycle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1371-consumer-policy-lifecycle.mjs
