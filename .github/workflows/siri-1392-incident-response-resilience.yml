@@ -1,0 +1,26 @@
+name: SIRI-1392 Incident Response & Resilience Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1392-incident-response-resilience.yml"
+      - "scripts/test-siri-1392-incident-response-resilience.mjs"
+      - "governance/siri-jaal/SIRI-1392.md"
+      - "governance/spider-web/nodes/SIRI-1392-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1392.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1392-incident-response-resilience-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1392-incident-response-resilience.mjs
