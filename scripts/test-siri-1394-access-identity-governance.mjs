@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1394.md", a="governance/spider-web/nodes/SIRI-1394-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1394-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1394.md", wf=".github/workflows/siri-1394-access-identity-governance.yml";
+test("parent links exactly two existing children",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("identity lifecycle requires sponsor, safe authentication and secret hygiene",()=>{const d=read(parent)+read(a);for(const id of ["IAM-SPONSOR-MISSING-001","IAM-SHARED-IDENTITY-UNAPPROVED-001","IAM-SERVICE-SECRET-IN-REPO-001","IAM-IDENTITY-OWNER-STALE-001","IAM-AUTHENTICATOR-ASSURANCE-LOW-001"])assert.ok(d.includes(id),id);assert.match(d,/least privilege/i);assert.match(d,/source control/i);});
+test("authorization and reviews enforce revocation and exception expiry",()=>{const d=read(parent)+read(b);for(const id of ["IAM-PRIVILEGE-OVERBROAD-001","IAM-ACCESS-REVIEW-OVERDUE-001","IAM-TERMINATED-IDENTITY-ACTIVE-001","IAM-EXCEPTION-NO-EXPIRY-001","IAM-REVIEWER-IS-ACCESS-OWNER-001","IAM-EMERGENCY-ACCESS-NO-RECORD-001"])assert.ok(d.includes(id),id);assert.match(d,/deny-by-default/i);assert.match(d,/append-only/i);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1393/);assert.match(d,/SIRI-1394/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1394-access-identity-governance\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
