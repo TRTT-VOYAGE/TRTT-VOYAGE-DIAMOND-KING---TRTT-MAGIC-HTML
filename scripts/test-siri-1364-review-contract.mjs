@@ -145,6 +145,6 @@ test("CI evidence register distinguishes tested and untested PRs without oversta
     assert.ok(rows.some((line) => line.includes(id) && line.includes(result)), `incorrect evidence classification for ${id}`);
   }
   assert.match(register, /No pull-request workflow run returned for this head SHA/);
-  assert.match(register, /does not execute the synthetic schema examples as production validation/i);
+  assert.match(register, /do not execute the synthetic schema examples as production validation/i);
   assert.match(register, /Owner retains final authority/i);
 });
