@@ -1,0 +1,26 @@
+name: SIRI-1380 Assurance Conclusion & Reporting Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1380-assurance-conclusion-reporting.yml"
+      - "scripts/test-siri-1380-assurance-conclusion-reporting.mjs"
+      - "governance/siri-jaal/SIRI-1380.md"
+      - "governance/spider-web/nodes/SIRI-1380-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1380.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1380-assurance-conclusion-reporting-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1380-assurance-conclusion-reporting.mjs
