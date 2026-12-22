@@ -197,9 +197,12 @@ test("post-merge evidence update preserves cancelled, failed, and successful CI 
 });
 
 
-test("CI workflow runs the offline schema-diff contract and watches its source paths", () => {
+test("CI workflow runs and watches the offline schema-diff contract on PR and main pushes", () => {
   const workflow = read(workflowPath);
-  assert.match(workflow, /scripts\/siri-1364-schema-diff\.mjs/);
-  assert.match(workflow, /scripts\/test-siri-1364-schema-diff\.mjs/);
+  const [pullRequestSection, pushSection] = workflow.split("  push:");
+  for (const section of [pullRequestSection, pushSection]) {
+    assert.ok(section.includes("scripts/siri-1364-schema-diff.mjs"));
+    assert.ok(section.includes("scripts/test-siri-1364-schema-diff.mjs"));
+  }
   assert.match(workflow, /node --test scripts\/test-siri-1364-review-contract\.mjs scripts\/test-siri-1364-schema-diff\.mjs/);
 });
