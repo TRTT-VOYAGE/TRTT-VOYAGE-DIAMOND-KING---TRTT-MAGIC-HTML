@@ -1,0 +1,26 @@
+name: SIRI-1372 Consumer Recertification Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1372-consumer-recertification.yml"
+      - "scripts/test-siri-1372-consumer-recertification.mjs"
+      - "governance/siri-jaal/SIRI-1372.md"
+      - "governance/spider-web/nodes/SIRI-1372-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1372.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1372-consumer-recertification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1372-consumer-recertification.mjs
