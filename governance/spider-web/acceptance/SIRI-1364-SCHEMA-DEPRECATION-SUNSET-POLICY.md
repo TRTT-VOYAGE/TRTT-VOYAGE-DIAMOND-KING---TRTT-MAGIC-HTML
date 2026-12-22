@@ -14,7 +14,7 @@ Deprecation requires a published successor, usage inventory, consumer notice, mi
 - Known producers and consumers, with unknown inventory explicitly marked UNKNOWN.
 - Consumer notice date, migration window, and accountable owner.
 - Positive and negative migration evidence, including consumer-specific results.
-- Sunset date, timezone, effective boundary, and exception process.
+- Sunset date, timezone, and effective boundary, plus exception process.
 - Rollback or read-only retention plan and residual risks.
 - Decision authority and review record.
 
