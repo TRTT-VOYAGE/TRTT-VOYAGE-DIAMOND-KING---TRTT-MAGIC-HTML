@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1398.md", a="governance/spider-web/nodes/SIRI-1398-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1398-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1398.md", wf=".github/workflows/siri-1398-compliance-obligations.yml";
+test("parent links exactly two existing children",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("applicability requires verified source and qualified review",()=>{const d=read(parent)+read(a);for(const id of ["OBLIGATION-SOURCE-UNVERIFIED-001","OBLIGATION-APPLICABILITY-UNKNOWN-001","OBLIGATION-OWNER-MISSING-001","OBLIGATION-JURISDICTION-UNSPECIFIED-001"])assert.ok(d.includes(id),id);assert.match(d,/legal conclusion/i);});
+test("mapping requires evidence and source-change reassessment",()=>{const d=read(parent)+read(b);for(const id of ["OBLIGATION-CONTROL-UNMAPPED-001","OBLIGATION-EVIDENCE-STALE-001","OBLIGATION-SOURCE-CHANGE-UNASSESSED-001","OBLIGATION-MAPPING-NO-OWNER-001","OBLIGATION-CONTROL-ASSERTION-ONLY-001"])assert.ok(d.includes(id),id);assert.match(d,/NOT TESTED/);assert.match(d,/append-only/i);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1397/);assert.match(d,/SIRI-1398/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1398-compliance-obligations\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
