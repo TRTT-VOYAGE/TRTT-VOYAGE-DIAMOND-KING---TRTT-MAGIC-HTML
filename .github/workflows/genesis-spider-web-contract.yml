@@ -1,0 +1,24 @@
+name: Genesis Spider Web Contract
+
+on:
+  pull_request:
+    paths:
+      - "genesis/**"
+      - "scripts/test-genesis-spider-web.mjs"
+      - ".github/workflows/genesis-spider-web-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate genesis contract
+        run: node scripts/test-genesis-spider-web.mjs
