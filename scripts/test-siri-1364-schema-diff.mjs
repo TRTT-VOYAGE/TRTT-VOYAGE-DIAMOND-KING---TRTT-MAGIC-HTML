@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -81,13 +81,13 @@ test("rejects malformed input and missing arguments without writing files", () =
     const valid = join(dir, "valid.json");
     writeFileSync(invalid, "{not-json", "utf8");
     writeFileSync(valid, JSON.stringify({ type: "object" }), "utf8");
-    const malformed = spawnSync(process.execPath, [tool, "--base", invalid, "--target", valid], { encoding: "utf8" });
+    const beforeFiles = readdirSync(dir).sort();\n    const malformed = spawnSync(process.execPath, [tool, "--base", invalid, "--target", valid], { encoding: "utf8" });
     assert.notEqual(malformed.status, 0);
     assert.match(malformed.stderr, /schema diff error/i);
     const missing = spawnSync(process.execPath, [tool, "--base", valid], { encoding: "utf8" });
     assert.notEqual(missing.status, 0);
     assert.match(missing.stderr, /Usage:/);
-    assert.deepEqual((awaitlessList(dir)).sort(), ["invalid.json", "valid.json"]);
+    assert.deepEqual(readdirSync(dir).sort(), beforeFiles, "the CLI must not create or alter input files");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -96,3 +96,12 @@ test("rejects malformed input and missing arguments without writing files", () =
 function awaitlessList(path) {
   return readFileSync(resolve(path, "valid.json"), "utf8") ? ["invalid.json", "valid.json"] : [];
 }
+
+test("recurses into array item schemas and flags newly restrictive keywords", () => {
+  const base = { type: "object", properties: { records: { type: "array", items: { type: "string" } } } };
+  const target = { type: "object", additionalProperties: false, properties: { records: { type: "array", items: { type: "number" } } } };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.parsed.changes.some((item) => item.path === "/properties/records/items/type" && item.classification === "POTENTIALLY_BREAKING"));
+  assert.ok(result.parsed.changes.some((item) => item.keyword === "additionalProperties" && item.classification === "POTENTIALLY_BREAKING"));
+});
