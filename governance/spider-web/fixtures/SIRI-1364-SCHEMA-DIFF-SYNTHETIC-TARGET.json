@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic Observation Contract — Target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "state", "tenant_id"],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 2 },
+    "state": { "enum": ["AVAILABLE", "MISSING"] },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "note": { "type": "string" }
+  }
+}
