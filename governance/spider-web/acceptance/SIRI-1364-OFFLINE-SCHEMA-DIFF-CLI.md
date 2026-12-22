@@ -58,3 +58,7 @@ The current implementation recursively compares object `properties`, `required` 
 ## Synthetic end-to-end fixture
 
 The committed synthetic pair `SIRI-1364-SCHEMA-DIFF-SYNTHETIC-BASE.json` and `SIRI-1364-SCHEMA-DIFF-SYNTHETIC-TARGET.json` demonstrates a required-property addition, optional-property addition, removed property, enum narrowing, constraint tightening, and a restrictive `additionalProperties` change. The Node contract suite executes this pair and asserts the resulting classifications. Both files contain fictional schema content only.
+
+## Machine-readable report contract
+
+The output shape is described by `governance/spider-web/schemas/SIRI-1364-SCHEMA-DIFF-REPORT-1.0.0.schema.json`. The contract pins the read-only mode, SHA-256 input fingerprints, change record fields, controlled classification labels, summary counters, and explicit limitations. The Node suite checks the emitted report against these declared fields; it does not claim to run a full JSON Schema validator.
