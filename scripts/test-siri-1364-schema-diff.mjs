@@ -81,7 +81,8 @@ test("rejects malformed input and missing arguments without writing files", () =
     const valid = join(dir, "valid.json");
     writeFileSync(invalid, "{not-json", "utf8");
     writeFileSync(valid, JSON.stringify({ type: "object" }), "utf8");
-    const beforeFiles = readdirSync(dir).sort();\n    const malformed = spawnSync(process.execPath, [tool, "--base", invalid, "--target", valid], { encoding: "utf8" });
+    const beforeFiles = readdirSync(dir).sort();
+    const malformed = spawnSync(process.execPath, [tool, "--base", invalid, "--target", valid], { encoding: "utf8" });
     assert.notEqual(malformed.status, 0);
     assert.match(malformed.stderr, /schema diff error/i);
     const missing = spawnSync(process.execPath, [tool, "--base", valid], { encoding: "utf8" });
