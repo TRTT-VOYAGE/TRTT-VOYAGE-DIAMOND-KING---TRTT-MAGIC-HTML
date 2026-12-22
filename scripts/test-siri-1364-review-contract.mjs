@@ -135,10 +135,15 @@ test("CI evidence register distinguishes tested and untested PRs without oversta
   for (const id of ["#416", "#417", "#418", "#419"]) {
     assert.ok(register.includes(id), `evidence register missing ${id}`);
   }
-  assert.match(register, /#416[^\\n]*CI NOT TESTED/);
-  assert.match(register, /#417[^\\n]*CI NOT TESTED/);
-  assert.match(register, /#418[^\\n]*PASS/);
-  assert.match(register, /#419[^\\n]*PASS/);
+  const rows = register.split("\n");
+  for (const [id, result] of [
+    ["#416", "CI NOT TESTED"],
+    ["#417", "CI NOT TESTED"],
+    ["#418", "PASS"],
+    ["#419", "PASS"],
+  ]) {
+    assert.ok(rows.some((line) => line.includes(id) && line.includes(result)), `incorrect evidence classification for ${id}`);
+  }
   assert.match(register, /No pull-request workflow run returned for this head SHA/);
   assert.match(register, /does not execute the synthetic schema examples as production validation/i);
   assert.match(register, /Owner retains final authority/i);
