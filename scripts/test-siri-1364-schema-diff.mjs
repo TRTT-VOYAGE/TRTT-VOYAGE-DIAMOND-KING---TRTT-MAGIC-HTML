@@ -230,3 +230,35 @@ test("treats JSON Schema type unions as unordered sets", () => {
   assert.equal(singletonResult.status, 0, singletonResult.stderr);
   assert.deepEqual(singletonResult.parsed.changes, []);
 });
+
+
+test("treats omitted, true, and empty schemas as equivalent for items and additionalProperties", () => {
+  const base = {
+    type: "object",
+    properties: {
+      entries: { type: "array" },
+      metadata: { type: "object" }
+    }
+  };
+  const target = {
+    type: "object",
+    properties: {
+      entries: { items: true, type: "array" },
+      metadata: { additionalProperties: true, type: "object" }
+    }
+  };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.parsed.changes, []);
+
+  const emptySchemaTarget = {
+    type: "object",
+    properties: {
+      entries: { items: {}, type: "array" },
+      metadata: { additionalProperties: {}, type: "object" }
+    }
+  };
+  const emptyResult = runDiff(base, emptySchemaTarget);
+  assert.equal(emptyResult.status, 0, emptyResult.stderr);
+  assert.deepEqual(emptyResult.parsed.changes, []);
+});
