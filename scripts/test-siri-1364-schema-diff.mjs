@@ -155,16 +155,49 @@ test("diff output conforms to the declared report contract and summary counts", 
   const result = runDiff(base, target);
   assert.equal(result.status, 0, result.stderr);
   const report = result.parsed;
+
+  assert.equal(reportSchema.type, "object");
+  assert.equal(reportSchema.additionalProperties, false);
+  assert.deepEqual(Object.keys(report).sort(), Object.keys(reportSchema.properties).sort());
   for (const key of reportSchema.required) assert.ok(Object.prototype.hasOwnProperty.call(report, key), `report missing required field: ${key}`);
   assert.equal(report.tool, reportSchema.properties.tool.const);
   assert.equal(report.mode, reportSchema.properties.mode.const);
-  for (const side of ["base", "target"]) assert.match(report[side].sha256, /^[a-f0-9]{64}$/);
-  const allowed = new Set(reportSchema.properties.changes.items.properties.classification.enum);
+
+  for (const side of ["base", "target"]) {
+    const contract = reportSchema.properties[side];
+    assert.equal(contract.type, "object");
+    assert.equal(contract.additionalProperties, false);
+    assert.deepEqual(Object.keys(report[side]).sort(), Object.keys(contract.properties).sort());
+    assert.match(report[side].path, /^.+$/);
+    assert.match(report[side].sha256, new RegExp(contract.properties.sha256.pattern));
+  }
+
+  const changesContract = reportSchema.properties.changes;
+  assert.equal(changesContract.type, "array");
+  assert.equal(changesContract.items.additionalProperties, false);
+  const allowed = new Set(changesContract.items.properties.classification.enum);
+  const expectedChangeKeys = Object.keys(changesContract.items.properties).sort();
   for (const change of report.changes) {
-    for (const key of reportSchema.properties.changes.items.required) assert.ok(Object.prototype.hasOwnProperty.call(change, key));
+    assert.deepEqual(Object.keys(change).sort(), expectedChangeKeys);
+    for (const key of changesContract.items.required) assert.ok(Object.prototype.hasOwnProperty.call(change, key));
+    assert.equal(typeof change.path, "string");
+    assert.ok(change.path.length > 0);
+    assert.equal(typeof change.keyword, "string");
+    assert.ok(change.keyword.length > 0);
     assert.ok(allowed.has(change.classification));
   }
-  for (const classification of reportSchema.properties.summary.required) {
+
+  const summaryContract = reportSchema.properties.summary;
+  assert.equal(summaryContract.additionalProperties, false);
+  assert.deepEqual(Object.keys(report.summary).sort(), summaryContract.required.slice().sort());
+  for (const classification of summaryContract.required) {
+    assert.ok(Number.isInteger(report.summary[classification]));
+    assert.ok(report.summary[classification] >= summaryContract.properties[classification].minimum);
     assert.equal(report.summary[classification], report.changes.filter((change) => change.classification === classification).length);
   }
+
+  const limitationsContract = reportSchema.properties.limitations;
+  assert.equal(limitationsContract.type, "array");
+  assert.ok(report.limitations.length >= limitationsContract.minItems);
+  assert.ok(report.limitations.every((item) => typeof item === "string" && item.length > 0));
 });
