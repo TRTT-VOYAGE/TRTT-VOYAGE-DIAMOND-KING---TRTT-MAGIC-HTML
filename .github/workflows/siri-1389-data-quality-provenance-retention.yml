@@ -1,0 +1,26 @@
+name: SIRI-1389 Data Quality, Provenance & Retention Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1389-data-quality-provenance-retention.yml"
+      - "scripts/test-siri-1389-data-quality-provenance-retention.mjs"
+      - "governance/siri-jaal/SIRI-1389.md"
+      - "governance/spider-web/nodes/SIRI-1389-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1389.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1389-data-quality-provenance-retention-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1389-data-quality-provenance-retention.mjs
