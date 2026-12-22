@@ -195,3 +195,11 @@ test("post-merge evidence update preserves cancelled, failed, and successful CI 
   assert.match(record, /No production schema validation/i);
   assert.match(record, /does not rewrite the earlier dated register/i);
 });
+
+
+test("CI workflow runs the offline schema-diff contract and watches its source paths", () => {
+  const workflow = read(workflowPath);
+  assert.match(workflow, /scripts\/siri-1364-schema-diff\.mjs/);
+  assert.match(workflow, /scripts\/test-siri-1364-schema-diff\.mjs/);
+  assert.match(workflow, /node --test scripts\/test-siri-1364-review-contract\.mjs scripts\/test-siri-1364-schema-diff\.mjs/);
+});
