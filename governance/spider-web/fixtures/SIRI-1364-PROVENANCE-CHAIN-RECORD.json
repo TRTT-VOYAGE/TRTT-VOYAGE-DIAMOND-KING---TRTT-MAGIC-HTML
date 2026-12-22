@@ -1,0 +1,48 @@
+{
+  "status": "SYNTHETIC_TEMPLATE_NOT_SOURCE_EVIDENCE",
+  "lineage": "SIRI-1364 -> #305 -> #309 -> grandchild A",
+  "record": {
+    "source": {
+      "source_id": "synthetic-source-alpha",
+      "scope": "synthetic-tenant",
+      "locator": "urn:synthetic:record:001"
+    },
+    "identity": {
+      "event_id": "synthetic-event-001",
+      "canonicalization_version": "example-v1",
+      "payload_digest": "sha256:EXAMPLE_NOT_REAL"
+    },
+    "retrieval": {
+      "attempt_id": "synthetic-attempt-001",
+      "retrieved_at": "2026-01-01T00:00:05Z",
+      "outcome": "AVAILABLE"
+    },
+    "source_timestamps": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:01Z",
+      "timezone": "UTC"
+    },
+    "lineage": {
+      "correlation_id": "synthetic-correlation-001",
+      "parent_attempt_id": null,
+      "related_observation_ids": []
+    },
+    "evidence": {
+      "evidence_id": "synthetic-evidence-001",
+      "media_type": "application/json",
+      "content_digest": "sha256:EXAMPLE_NOT_REAL",
+      "immutability": "PROPOSED_APPEND_ONLY"
+    },
+    "freshness": {
+      "state": "UNKNOWN",
+      "policy_version": "example-policy-v1",
+      "evaluated_at": null,
+      "reason": "No production freshness policy or live source clock evaluated."
+    },
+    "limitations": [
+      "All identifiers and digests are synthetic placeholders.",
+      "Template does not prove authenticity, chain of custody, or immutability."
+    ]
+  },
+  "notes": "Template only. No source collector, signer, digest verifier, or ledger is implemented."
+}
