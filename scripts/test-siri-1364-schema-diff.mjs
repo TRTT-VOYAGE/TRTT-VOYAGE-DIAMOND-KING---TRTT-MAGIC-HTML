@@ -131,5 +131,5 @@ test("escapes JSON Pointer property names and compares enum values as an unorder
   const result = runDiff(base, target);
   assert.equal(result.status, 0, `stderr: ${result.stderr}\nstdout: ${result.stdout}`);
   assert.ok(result.parsed.changes.some((item) => item.path === "/properties/a~1b~0c/type"));
-  assert.equal(result.parsed.changes.filter((item) => item.keyword === "enum").length, 0);
+  assert.equal(result.parsed.changes.filter((item) => item.keyword === "enum").length, 0, "enum ordering alone must not create a change");
 });
