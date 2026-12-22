@@ -1,0 +1,47 @@
+{
+  "status": "SYNTHETIC_CONFORMANCE_CASES_NOT_EXECUTED",
+  "schema": "governance/spider-web/schemas/TRTT-LOOP-READ-ONLY-OBSERVATION-1.0.0.schema.json",
+  "parent_chain": "SIRI-1364 -> Child B (PR #305) -> Child B-A",
+  "cases": [
+    {
+      "id": "VALID-001",
+      "expect": "ACCEPT",
+      "reason": "All required fields present; observer_mode is READ_ONLY."
+    },
+    {
+      "id": "MISSING-EVENT-ID-001",
+      "expect": "REJECT",
+      "reason": "Required event_id omitted."
+    },
+    {
+      "id": "WRITE-MODE-001",
+      "expect": "REJECT",
+      "reason": "observer_mode is not READ_ONLY."
+    },
+    {
+      "id": "INVALID-OUTCOME-001",
+      "expect": "REJECT",
+      "reason": "Outcome is outside the declared enum."
+    },
+    {
+      "id": "UNKNOWN-FRESHNESS-001",
+      "expect": "ACCEPT_WITH_UNKNOWN",
+      "reason": "Freshness is UNKNOWN when evidence cannot support a freshness conclusion."
+    },
+    {
+      "id": "NULL-SOURCE-TIME-001",
+      "expect": "ACCEPT_WITH_LIMITATION",
+      "reason": "Null source timestamp is allowed; freshness must not be inferred as FRESH."
+    },
+    {
+      "id": "EXTRA-FIELD-001",
+      "expect": "REJECT",
+      "reason": "additionalProperties is false at the observation root."
+    }
+  ],
+  "notes": [
+    "All cases are synthetic examples, not observations from a live source.",
+    "These expected outcomes require checking against the actual JSON Schema validator and schema draft.",
+    "No validator or runtime observer is included."
+  ]
+}
