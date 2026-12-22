@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "program": "TRTT VOYAGE Spider Web + Staircase",
+  "steps": [
+    {
+      "id": "GENESIS-000",
+      "parent_id": null,
+      "status": "merged",
+      "base_ref": "main",
+      "base_sha": "b94ed036fabd838c896757b3bb6890deff404ce3",
+      "head_sha": "74560704cc792337c6c1f0874f74634dba1692d7",
+      "merge_sha": "959df76c875e00fdd4c25310d5945081f1ba2520",
+      "verification": "contract-test: PASS",
+      "next_gate": "Build independent child increments from verified mainline"
+    },
+    {
+      "id": "GENESIS-CHILD-WEB-001",
+      "parent_id": "GENESIS-000",
+      "status": "proposed",
+      "base_ref": "main",
+      "base_sha": "959df76c875e00fdd4c25310d5945081f1ba2520",
+      "head_sha": null,
+      "merge_sha": null,
+      "verification": "NOT TESTED",
+      "next_gate": "Exact-head graph-integrity workflow must PASS before merge"
+    },
+    {
+      "id": "GENESIS-CHILD-STAIR-001",
+      "parent_id": "GENESIS-000",
+      "status": "proposed",
+      "base_ref": "main",
+      "base_sha": "959df76c875e00fdd4c25310d5945081f1ba2520",
+      "head_sha": null,
+      "merge_sha": null,
+      "verification": "NOT TESTED",
+      "next_gate": "Exact-head staircase-ledger workflow must PASS before merge"
+    }
+  ]
+}
