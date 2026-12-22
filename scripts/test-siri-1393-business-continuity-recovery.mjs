@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const read=(p)=>readFileSync(resolve(process.cwd(),p),"utf8");
+const root=process.cwd();
+const parent="governance/siri-jaal/SIRI-1393.md", a="governance/spider-web/nodes/SIRI-1393-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1393-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1393.md", wf=".github/workflows/siri-1393-business-continuity-recovery.yml";
+test("parent links exactly two existing child nodes",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("impact analysis and continuity strategy have accountable evidence",()=>{const d=read(parent)+read(a);for(const id of ["BCP-OWNER-MISSING-001","BCP-DEPENDENCY-UNMAPPED-001","BCP-RTO-UNAPPROVED-001","BCP-SUPPLIER-EXIT-UNKNOWN-001","BCP-WORKAROUND-UNTESTED-001"])assert.ok(d.includes(id),id);assert.match(d,/approved targets/i);assert.match(d,/single points of failure/i);});
+test("exercise and recovery require observed evidence and retesting",()=>{const d=read(parent)+read(b);for(const id of ["BCP-EXERCISE-SCOPE-UNRECORDED-001","BCP-RESTORE-DATA-INTEGRITY-UNTESTED-001","BCP-ACTION-OWNER-MISSING-001","BCP-EXPECTED-RESULT-CLAIMED-AS-ACTUAL-001","BCP-REMEDIATION-NOT-RETESTED-001"])assert.ok(d.includes(id),id);assert.match(d,/NOT TESTED/);assert.match(d,/append-only/i);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1392/);assert.match(d,/SIRI-1393/);assert.match(d,/zero deletions/i);});
+test("CI workflow is read-only and runs deterministic tests",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1393-business-continuity-recovery\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
