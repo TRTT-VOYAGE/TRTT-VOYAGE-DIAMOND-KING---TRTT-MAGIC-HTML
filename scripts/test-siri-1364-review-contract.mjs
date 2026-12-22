@@ -170,7 +170,7 @@ test("CI evidence register rows bind complete revision and workflow evidence", (
     seen.add(pr);
 
     if (result === "PASS") {
-      assert.match(workflowEvidence, /Run [0-9]+/);
+      assert.match(workflowEvidence.replace(/`/g, ""), /Run [0-9]+/);
     } else {
       assert.equal(result, "CI NOT TESTED");
       assert.match(workflowEvidence, /No pull-request workflow run returned for this head SHA/);
