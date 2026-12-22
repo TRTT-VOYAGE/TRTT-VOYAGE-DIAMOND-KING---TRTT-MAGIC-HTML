@@ -53,3 +53,8 @@ The current implementation recursively compares object `properties`, `required` 
 - Non-zero exit: invalid arguments, unreadable files, or malformed/non-object JSON input; the error is written to standard error.
 
 **Acceptance boundary:** A successful command means only that this bounded structural comparison completed. It is not a production validation PASS or a schema approval.
+
+
+## Synthetic end-to-end fixture
+
+The committed synthetic pair `SIRI-1364-SCHEMA-DIFF-SYNTHETIC-BASE.json` and `SIRI-1364-SCHEMA-DIFF-SYNTHETIC-TARGET.json` demonstrates a required-property addition, optional-property addition, removed property, enum narrowing, constraint tightening, and a restrictive `additionalProperties` change. The Node contract suite executes this pair and asserts the resulting classifications. Both files contain fictional schema content only.
