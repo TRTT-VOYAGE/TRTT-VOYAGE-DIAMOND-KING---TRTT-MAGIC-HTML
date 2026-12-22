@@ -1,0 +1,39 @@
+name: SIRI-1369 Result Validation Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1369-result-validation-contract.yml"
+      - "scripts/test-siri-1369-result-validation-contract.mjs"
+      - "governance/siri-jaal/SIRI-1369.md"
+      - "governance/spider-web/nodes/SIRI-1369-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1369.md"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/siri-1369-result-validation-contract.yml"
+      - "scripts/test-siri-1369-result-validation-contract.mjs"
+      - "governance/siri-jaal/SIRI-1369.md"
+      - "governance/spider-web/nodes/SIRI-1369-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1369.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1369-result-validation-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    name: Validate SIRI-1369 result contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Show Node.js version
+        run: node --version
+      - name: Run deterministic result validation contract tests
+        run: node --test scripts/test-siri-1369-result-validation-contract.mjs
