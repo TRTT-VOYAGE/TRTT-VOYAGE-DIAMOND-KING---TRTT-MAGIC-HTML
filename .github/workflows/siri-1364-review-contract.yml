@@ -1,0 +1,37 @@
+name: SIRI-1364 Review Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1364-review-contract.yml"
+      - "scripts/test-siri-1364-review-contract.mjs"
+      - "governance/spider-web/acceptance/**"
+      - "governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-REVIEW-WORKED-EXAMPLE.md"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/siri-1364-review-contract.yml"
+      - "scripts/test-siri-1364-review-contract.mjs"
+      - "governance/spider-web/acceptance/**"
+      - "governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-REVIEW-WORKED-EXAMPLE.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1364-review-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    name: Validate SIRI-1364 static review contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Show Node.js version
+        run: node --version
+      - name: Run deterministic contract tests
+        run: node --test scripts/test-siri-1364-review-contract.mjs
