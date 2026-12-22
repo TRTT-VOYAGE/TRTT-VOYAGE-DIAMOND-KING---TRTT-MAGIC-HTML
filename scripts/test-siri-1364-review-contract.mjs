@@ -152,7 +152,7 @@ test("CI evidence register distinguishes tested and untested PRs without oversta
 
 test("CI evidence register rows bind complete revision and workflow evidence", () => {
   const register = read(acceptance + "SIRI-1364-CI-EVIDENCE-REGISTER-2026-12-22.md");
-  const rows = register.split("\n").filter((line) => /^\\| #\\d+ \\|/.test(line));
+  const rows = register.split("\n").filter((line) => /^\| #[0-9]+ \|/.test(line));
   assert.equal(rows.length, 4, "register must contain exactly the four declared PR evidence rows");
 
   const seen = new Set();
@@ -160,15 +160,17 @@ test("CI evidence register rows bind complete revision and workflow evidence", (
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
     assert.equal(cells.length, 6, "each evidence row must preserve all six columns");
     const [pr, change, headSha, mergeSha, workflowEvidence, result] = cells;
-    assert.match(pr, /^#\\d+$/);
+    assert.match(pr, /^#[0-9]+$/);
     assert.ok(change.length > 0, "change description must not be empty");
-    assert.match(headSha, /^\`[a-f0-9]{40}\`$/, "head SHA must be a full Git commit identifier");
-    assert.match(mergeSha, /^\`[a-f0-9]{40}\`$/, "merge SHA must be a full Git commit identifier");
+    for (const [label, sha] of [["head", headSha], ["merge", mergeSha]]) {
+      assert.ok(sha.startsWith("`") && sha.endsWith("`"), `${label} SHA must be code-formatted`);
+      assert.match(sha.slice(1, -1), /^[a-f0-9]{40}$/, `${label} SHA must be a full Git commit identifier`);
+    }
     assert.ok(!seen.has(pr), `duplicate PR evidence row: ${pr}`);
     seen.add(pr);
 
     if (result === "PASS") {
-      assert.match(workflowEvidence, /Run \`\\d+\`/);
+      assert.match(workflowEvidence, /Run [0-9]+/);
     } else {
       assert.equal(result, "CI NOT TESTED");
       assert.match(workflowEvidence, /No pull-request workflow run returned for this head SHA/);
