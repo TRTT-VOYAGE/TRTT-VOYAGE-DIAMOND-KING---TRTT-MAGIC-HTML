@@ -93,10 +93,6 @@ test("rejects malformed input and missing arguments without writing files", () =
   }
 });
 
-function awaitlessList(path) {
-  return readFileSync(resolve(path, "valid.json"), "utf8") ? ["invalid.json", "valid.json"] : [];
-}
-
 test("recurses into array item schemas and flags newly restrictive keywords", () => {
   const base = { type: "object", properties: { records: { type: "array", items: { type: "string" } } } };
   const target = { type: "object", additionalProperties: false, properties: { records: { type: "array", items: { type: "number" } } } };
