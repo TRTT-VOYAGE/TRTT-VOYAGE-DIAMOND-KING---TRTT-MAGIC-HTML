@@ -1,0 +1,39 @@
+name: SIRI-1365 Adapter Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1365-adapter-contract.yml"
+      - "scripts/test-siri-1365-adapter-contract.mjs"
+      - "governance/siri-jaal/SIRI-1365.md"
+      - "governance/spider-web/nodes/SIRI-1365-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1365.md"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/siri-1365-adapter-contract.yml"
+      - "scripts/test-siri-1365-adapter-contract.mjs"
+      - "governance/siri-jaal/SIRI-1365.md"
+      - "governance/spider-web/nodes/SIRI-1365-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1365.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1365-adapter-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    name: Validate SIRI-1365 static adapter contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Show Node.js version
+        run: node --version
+      - name: Run deterministic contract tests
+        run: node --test scripts/test-siri-1365-adapter-contract.mjs
