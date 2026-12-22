@@ -1,0 +1,39 @@
+name: SIRI-1367 Adapter Observability Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1367-observability-contract.yml"
+      - "scripts/test-siri-1367-observability-contract.mjs"
+      - "governance/siri-jaal/SIRI-1367.md"
+      - "governance/spider-web/nodes/SIRI-1367-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1367.md"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/siri-1367-observability-contract.yml"
+      - "scripts/test-siri-1367-observability-contract.mjs"
+      - "governance/siri-jaal/SIRI-1367.md"
+      - "governance/spider-web/nodes/SIRI-1367-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1367.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1367-observability-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    name: Validate SIRI-1367 observability contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Show Node.js version
+        run: node --version
+      - name: Run deterministic observability contract tests
+        run: node --test scripts/test-siri-1367-observability-contract.mjs
