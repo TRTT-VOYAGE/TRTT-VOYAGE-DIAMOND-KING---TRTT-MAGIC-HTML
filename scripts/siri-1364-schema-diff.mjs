@@ -80,6 +80,7 @@ function isUnconstrainedSchema(value) {
 }
 
 function sameKeyword(keyword, before, after) {
+  if (before === undefined && after === undefined) return true;
   if (keyword === "type") return sameType(before, after);
   if (keyword === "enum") return compareEnum(before, after) === "UNCHANGED";
   if (keyword === "additionalProperties" || keyword === "items") {
@@ -155,7 +156,7 @@ function diffSchemas(base, target) {
       if (handled.has(keyword) || metadata.has(keyword)) continue;
       const hasOld = Object.prototype.hasOwnProperty.call(oldNode, keyword);
       const hasNew = Object.prototype.hasOwnProperty.call(newNode, keyword);
-      if (hasOld === hasNew && sameKeyword(keyword, oldNode[keyword], newNode[keyword])) continue;
+      if (sameKeyword(keyword, hasOld ? oldNode[keyword] : undefined, hasNew ? newNode[keyword] : undefined)) continue;
       if (keyword === "items" && hasOld && hasNew && oldNode.items && newNode.items && typeof oldNode.items === "object" && typeof newNode.items === "object") {
         walk(oldNode.items, newNode.items, pointer(currentPath, "items"));
       } else {
