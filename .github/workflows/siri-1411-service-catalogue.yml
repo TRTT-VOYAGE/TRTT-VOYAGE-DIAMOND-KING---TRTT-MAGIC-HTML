@@ -1,0 +1,28 @@
+name: SIRI-1411 Service Catalogue Contract
+
+on:
+  pull_request:
+    paths:
+      - 'governance/siri-jaal/SIRI-1411*'
+      - 'governance/spider-web/nodes/SIRI-1411-*'
+      - 'tests/siri-1411-service-catalogue.test.mjs'
+      - '.github/workflows/siri-1411-service-catalogue.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run deterministic synthetic tests
+        run: node --test tests/siri-1411-service-catalogue.test.mjs
