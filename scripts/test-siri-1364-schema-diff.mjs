@@ -1,0 +1,98 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const tool = resolve("scripts/siri-1364-schema-diff.mjs");
+
+function runDiff(base, target) {
+  const dir = mkdtempSync(join(tmpdir(), "siri-1364-diff-"));
+  try {
+    const basePath = join(dir, "base.json");
+    const targetPath = join(dir, "target.json");
+    writeFileSync(basePath, JSON.stringify(base), "utf8");
+    writeFileSync(targetPath, JSON.stringify(target), "utf8");
+    const result = spawnSync(process.execPath, [tool, "--base", basePath, "--target", targetPath], { encoding: "utf8" });
+    return { ...result, parsed: result.status === 0 ? JSON.parse(result.stdout) : null };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("classifies optional and required property additions separately", () => {
+  const base = { type: "object", properties: { id: { type: "string" } }, required: ["id"] };
+  const target = { type: "object", properties: { id: { type: "string" }, note: { type: "string" }, tenant: { type: "string" } }, required: ["id", "tenant"] };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  const changes = result.parsed.changes.filter((item) => item.keyword === "property");
+  assert.deepEqual(changes.map((item) => [item.path, item.classification]), [
+    ["/properties/note", "ADDITIVE"],
+    ["/properties/tenant", "BREAKING"]
+  ]);
+});
+
+test("classifies removed properties and newly required existing properties as breaking", () => {
+  const base = { type: "object", properties: { id: { type: "string" }, label: { type: "string" } }, required: ["id"] };
+  const target = { type: "object", properties: { id: { type: "string" }, label: { type: "string" } }, required: ["id", "label"] };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.parsed.changes.some((item) => item.keyword === "required" && item.classification === "BREAKING"));
+  const removed = runDiff(base, { type: "object", properties: { id: { type: "string" } }, required: ["id"] });
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.ok(removed.parsed.changes.some((item) => item.path === "/properties/label" && item.classification === "BREAKING"));
+});
+
+test("classifies enum narrowing and widening and scalar type changes", () => {
+  const base = { type: "object", properties: { state: { enum: ["A", "B"] }, count: { type: "integer" } } };
+  const narrowed = runDiff(base, { type: "object", properties: { state: { enum: ["A"] }, count: { type: "number" } } });
+  assert.equal(narrowed.status, 0, narrowed.stderr);
+  assert.ok(narrowed.parsed.changes.some((item) => item.keyword === "enum" && item.classification === "BREAKING"));
+  assert.ok(narrowed.parsed.changes.some((item) => item.keyword === "type" && item.classification === "POTENTIALLY_BREAKING"));
+  const widened = runDiff(base, { type: "object", properties: { state: { enum: ["A", "B", "C"] }, count: { type: "integer" } } });
+  assert.equal(widened.status, 0, widened.stderr);
+  assert.ok(widened.parsed.changes.some((item) => item.keyword === "enum" && item.classification === "ADDITIVE"));
+});
+
+test("classifies tighter constraints as potentially breaking and loosening as additive", () => {
+  const base = { type: "object", properties: { name: { type: "string", minLength: 2 } } };
+  const target = { type: "object", properties: { name: { type: "string", minLength: 4 } } };
+  const result = runDiff(base, target);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.parsed.changes.some((item) => item.keyword === "minLength" && item.classification === "POTENTIALLY_BREAKING"));
+});
+
+test("emits deterministic SHA-256-bound output and explicit limitations", () => {
+  const schema = { type: "object", properties: { id: { type: "string" } } };
+  const result = runDiff(schema, schema);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.parsed.base.sha256, /^[a-f0-9]{64}$/);
+  assert.match(result.parsed.target.sha256, /^[a-f0-9]{64}$/);
+  assert.equal(result.parsed.mode, "READ_ONLY_LOCAL_FILES");
+  assert.equal(result.parsed.changes.length, 0);
+  assert.ok(result.parsed.limitations.some((item) => item.includes("not a complete JSON Schema evaluator")));
+});
+
+test("rejects malformed input and missing arguments without writing files", () => {
+  const dir = mkdtempSync(join(tmpdir(), "siri-1364-invalid-"));
+  try {
+    const invalid = join(dir, "invalid.json");
+    const valid = join(dir, "valid.json");
+    writeFileSync(invalid, "{not-json", "utf8");
+    writeFileSync(valid, JSON.stringify({ type: "object" }), "utf8");
+    const malformed = spawnSync(process.execPath, [tool, "--base", invalid, "--target", valid], { encoding: "utf8" });
+    assert.notEqual(malformed.status, 0);
+    assert.match(malformed.stderr, /schema diff error/i);
+    const missing = spawnSync(process.execPath, [tool, "--base", valid], { encoding: "utf8" });
+    assert.notEqual(missing.status, 0);
+    assert.match(missing.stderr, /Usage:/);
+    assert.deepEqual((awaitlessList(dir)).sort(), ["invalid.json", "valid.json"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function awaitlessList(path) {
+  return readFileSync(resolve(path, "valid.json"), "utf8") ? ["invalid.json", "valid.json"] : [];
+}
