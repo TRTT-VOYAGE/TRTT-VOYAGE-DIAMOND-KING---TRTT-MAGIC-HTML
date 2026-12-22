@@ -1,0 +1,26 @@
+name: SIRI-1397 Internal Audit Assurance Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1397-internal-audit-assurance.yml"
+      - "scripts/test-siri-1397-internal-audit-assurance.mjs"
+      - "governance/siri-jaal/SIRI-1397.md"
+      - "governance/spider-web/nodes/SIRI-1397-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1397.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1397-internal-audit-assurance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1397-internal-audit-assurance.mjs
