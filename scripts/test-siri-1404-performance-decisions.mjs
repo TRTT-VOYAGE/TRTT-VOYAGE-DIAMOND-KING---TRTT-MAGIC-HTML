@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+const root=process.cwd(), read=p=>readFileSync(resolve(root,p),"utf8");
+const parent="governance/siri-jaal/SIRI-1404.md", a="governance/spider-web/nodes/SIRI-1404-CHILD-A.md", b="governance/spider-web/nodes/SIRI-1404-CHILD-B.md", cont="governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1404.md", wf=".github/workflows/siri-1404-performance-decisions.yml";
+test("parent links exactly two existing children",()=>{const d=read(parent);assert.ok(existsSync(resolve(root,a)));assert.ok(existsSync(resolve(root,b)));assert.equal((d.match(/Child [AB]:/g)||[]).length,2);});
+test("metric definitions and quality gates exist",()=>{const d=read(parent)+read(a);for(const id of ["METRIC-DEFINITION-MISSING-001","METRIC-SOURCE-UNKNOWN-001","METRIC-STALE-001","METRIC-DUPLICATE-RECORDS-001"])assert.ok(d.includes(id),id);assert.match(d,/append-only/i);});
+test("decisions require evidence, ownership and review",()=>{const d=read(parent)+read(b);for(const id of ["DECISION-NO-EVIDENCE-001","DECISION-NO-OWNER-001","DECISION-ASSUMPTION-UNRECORDED-001","DECISION-REVIEW-OVERDUE-001","DECISION-REVERSAL-TRIGGER-MISSING-001"])assert.ok(d.includes(id),id);});
+test("continuity addendum records parent and zero deletions",()=>{const d=read(cont);assert.match(d,/SIRI-1403/);assert.match(d,/SIRI-1404/);assert.match(d,/zero deletions/i);});
+test("workflow permissions are read-only and tests deterministic",()=>{const d=read(wf);assert.match(d,/contents: read/);assert.match(d,/node --test scripts\/test-siri-1404-performance-decisions\.mjs/);assert.doesNotMatch(d,/contents: write|pull-requests: write|secrets\./i);});
