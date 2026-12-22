@@ -1,0 +1,26 @@
+name: SIRI-1388 Control Testing & Evidence Sampling Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/siri-1388-control-testing-evidence-sampling.yml"
+      - "scripts/test-siri-1388-control-testing-evidence-sampling.mjs"
+      - "governance/siri-jaal/SIRI-1388.md"
+      - "governance/spider-web/nodes/SIRI-1388-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1388.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siri-1388-control-testing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test scripts/test-siri-1388-control-testing-evidence-sampling.mjs
