@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trttvoyage.com/schemas/trtt-loop/read-only-observation-1.0.0.json",
+  "title": "TRTT LOOP Read-Only Observation",
+  "description": "Proposed contract only. This schema does not implement a runtime observer or grant any source-system capability.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "source",
+    "lineage",
+    "outcome",
+    "evidence",
+    "timestamps",
+    "authorization_state",
+    "observer_mode"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "locator",
+        "revision_state"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision_state": {
+          "enum": [
+            "IMMUTABLE_REVISION_AVAILABLE",
+            "IMMUTABLE_REVISION_UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent_node_id",
+        "upstream_node_id",
+        "child_node_ids"
+      ],
+      "properties": {
+        "parent_node_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upstream_node_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "child_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "AVAILABLE",
+        "MISSING",
+        "STALE",
+        "UNVERIFIED",
+        "CONFLICTING",
+        "INACCESSIBLE",
+        "INCONCLUSIVE",
+        "BLOCKED",
+        "FAIL"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "state"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "AVAILABLE",
+              "MISSING",
+              "STALE",
+              "UNVERIFIED",
+              "CONFLICTING",
+              "INACCESSIBLE"
+            ]
+          },
+          "locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limitation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_observed_at",
+        "observer_retrieved_at",
+        "ledger_recorded_at"
+      ],
+      "properties": {
+        "source_observed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "observer_retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ledger_recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "freshness": {
+      "enum": [
+        "FRESH",
+        "STALE",
+        "UNKNOWN"
+      ]
+    },
+    "authorization_state": {
+      "enum": [
+        "NOT_REQUIRED_FOR_READ",
+        "OWNER_REVIEW_REQUIRED",
+        "BLOCKED",
+        "UNKNOWN"
+      ]
+    },
+    "observer_mode": {
+      "const": "READ_ONLY"
+    },
+    "next_action": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
