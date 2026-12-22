@@ -177,3 +177,21 @@ test("CI evidence register rows bind complete revision and workflow evidence", (
     }
   }
 });
+
+
+test("post-merge evidence update preserves cancelled, failed, and successful CI history", () => {
+  const record = read(acceptance + "SIRI-1364-CI-EVIDENCE-REGISTER-UPDATE-2026-12-22.md");
+  for (const [run, sha, outcome] of [
+    ["51121731921", "c4094fb060e84d290f27776611a79f7ef2d1ffcd", "CANCELLED"],
+    ["51121828644", "32df0a36bdc1df53231a380504a1af4ae12cf2d0", "FAILURE"],
+    ["51121947771", "cd95d0f19b388add4585d32f59c6a18f98cda78f", "PASS"],
+  ]) {
+    const row = record.split("\\n").find((line) => line.includes(run));
+    assert.ok(row, `missing historical workflow run ${run}`);
+    assert.ok(row.includes(sha), `run ${run} is not bound to its exact head SHA`);
+    assert.ok(row.includes(outcome), `run ${run} has an incorrect outcome label`);
+  }
+  assert.match(record, /11 tests, 11 pass, 0 fail/);
+  assert.match(record, /No production schema validation/i);
+  assert.match(record, /does not rewrite the earlier dated register/i);
+});
