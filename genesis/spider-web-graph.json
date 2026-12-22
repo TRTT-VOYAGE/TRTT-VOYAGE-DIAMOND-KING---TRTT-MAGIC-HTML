@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "program": "TRTT VOYAGE Spider Web + Staircase",
+  "root_node": "GENESIS-000",
+  "nodes": [
+    {
+      "id": "GENESIS-000",
+      "kind": "foundation",
+      "parent_id": null,
+      "status": "merged",
+      "scope": "Establish the zero-based Spider Web and Staircase operating contract"
+    },
+    {
+      "id": "GENESIS-CHILD-WEB-001",
+      "kind": "child",
+      "parent_id": "GENESIS-000",
+      "status": "proposed",
+      "scope": "Define a machine-readable parent-child graph registry and validate graph integrity"
+    },
+    {
+      "id": "GENESIS-CHILD-STAIR-001",
+      "kind": "child",
+      "parent_id": "GENESIS-000",
+      "status": "proposed",
+      "scope": "Define a staircase progression ledger with explicit evidence and merge gates"
+    }
+  ]
+}
