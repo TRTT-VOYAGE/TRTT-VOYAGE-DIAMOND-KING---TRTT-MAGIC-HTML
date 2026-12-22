@@ -7,6 +7,11 @@ on:
       - "scripts/test-siri-1364-review-contract.mjs"
       - "governance/spider-web/acceptance/**"
       - "governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-REVIEW-WORKED-EXAMPLE.md"
+      - ".github/workflows/siri-1365-adapter-contract.yml"
+      - "scripts/test-siri-1365-adapter-contract.mjs"
+      - "governance/siri-jaal/SIRI-1365.md"
+      - "governance/spider-web/nodes/SIRI-1365-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1365.md"
   push:
     branches:
       - main
@@ -15,6 +20,11 @@ on:
       - "scripts/test-siri-1364-review-contract.mjs"
       - "governance/spider-web/acceptance/**"
       - "governance/spider-web/fixtures/SIRI-1364-SCHEMA-DIFF-REVIEW-WORKED-EXAMPLE.md"
+      - ".github/workflows/siri-1365-adapter-contract.yml"
+      - "scripts/test-siri-1365-adapter-contract.mjs"
+      - "governance/siri-jaal/SIRI-1365.md"
+      - "governance/spider-web/nodes/SIRI-1365-CHILD-*.md"
+      - "governance/spider-web/CONTINUITY-ADDENDUM-SIRI-1365.md"
 
 permissions:
   contents: read
@@ -34,4 +44,6 @@ jobs:
       - name: Show Node.js version
         run: node --version
       - name: Run deterministic contract tests
-        run: node --test scripts/test-siri-1364-review-contract.mjs
+        run: |
+          node --test scripts/test-siri-1364-review-contract.mjs
+          node --test scripts/test-siri-1365-adapter-contract.mjs
