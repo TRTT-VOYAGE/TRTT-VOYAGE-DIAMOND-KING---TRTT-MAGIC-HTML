@@ -14,15 +14,29 @@
       "id": "GENESIS-CHILD-WEB-001",
       "kind": "child",
       "parent_id": "GENESIS-000",
-      "status": "proposed",
+      "status": "merged",
       "scope": "Define a machine-readable parent-child graph registry and validate graph integrity"
     },
     {
       "id": "GENESIS-CHILD-STAIR-001",
       "kind": "child",
       "parent_id": "GENESIS-000",
-      "status": "proposed",
+      "status": "merged",
       "scope": "Define a staircase progression ledger with explicit evidence and merge gates"
+    },
+    {
+      "id": "GENESIS-GRANDCHILD-WEB-002",
+      "kind": "grandchild",
+      "parent_id": "GENESIS-CHILD-WEB-001",
+      "status": "proposed",
+      "scope": "Cross-validate Spider Web node lifecycle against the append-only staircase ledger"
+    },
+    {
+      "id": "GENESIS-GRANDCHILD-STAIR-002",
+      "kind": "grandchild",
+      "parent_id": "GENESIS-CHILD-STAIR-001",
+      "status": "proposed",
+      "scope": "Strengthen staircase merge evidence, unique commit identity, and acyclic dependency validation"
     }
   ]
 }
