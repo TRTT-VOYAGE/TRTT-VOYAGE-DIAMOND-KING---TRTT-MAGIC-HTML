@@ -1,0 +1,28 @@
+name: SIRI-1413 Spider Web Graph Integrity
+
+on:
+  pull_request:
+    paths:
+      - 'governance/siri-jaal/SIRI-1413.md'
+      - 'governance/spider-web/nodes/SIRI-1413-*'
+      - 'tests/siri-1413-spider-web-graph.test.mjs'
+      - '.github/workflows/siri-1413-spider-web-graph.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  graph-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate parent-child graph links
+        run: node --test tests/siri-1413-spider-web-graph.test.mjs
