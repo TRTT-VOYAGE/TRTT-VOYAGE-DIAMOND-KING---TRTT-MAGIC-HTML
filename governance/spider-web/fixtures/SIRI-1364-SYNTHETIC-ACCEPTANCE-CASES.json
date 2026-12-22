@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "status": "SYNTHETIC_FIXTURES_NOT_EXECUTED",
+  "purpose": "Deterministic examples for future SIRI-1364 read-only observer acceptance tests.",
+  "invariants": [
+    "Fixtures are synthetic and are not source-system evidence.",
+    "Duplicate delivery must not create a second logical progress event.",
+    "A new retry attempt has a distinct attempt_id and links to the original event.",
+    "Conflicting payloads under one idempotency key remain unresolved.",
+    "Missing timestamps or freshness policy produce UNKNOWN freshness.",
+    "A source failure must not erase successful observations from another source."
+  ],
+  "cases": [
+    {
+      "case_id": "FIRST-SEEN-001",
+      "classification": "FIRST_SEEN",
+      "event_id": "evt-synthetic-001",
+      "idempotency_key": "idem-synthetic-001",
+      "attempt_id": "attempt-001",
+      "expected": "APPEND_ONE_OBSERVATION"
+    },
+    {
+      "case_id": "DUPLICATE-001",
+      "classification": "DUPLICATE_REPLAY",
+      "event_id": "evt-synthetic-001",
+      "idempotency_key": "idem-synthetic-001",
+      "attempt_id": "attempt-001",
+      "expected": "NO_SECOND_PROGRESS_INCREMENT"
+    },
+    {
+      "case_id": "RETRY-001",
+      "classification": "RETRY_NEW_ATTEMPT",
+      "event_id": "evt-synthetic-001",
+      "idempotency_key": "idem-synthetic-001-retry",
+      "attempt_id": "attempt-002",
+      "parent_attempt_id": "attempt-001",
+      "expected": "APPEND_LINKED_ATTEMPT"
+    },
+    {
+      "case_id": "CONFLICT-001",
+      "classification": "CONFLICT",
+      "event_id": "evt-synthetic-002",
+      "idempotency_key": "idem-synthetic-001",
+      "attempt_id": "attempt-conflict",
+      "expected": "FLAG_FOR_HUMAN_REVIEW"
+    },
+    {
+      "case_id": "FRESHNESS-UNKNOWN-001",
+      "classification": "UNKNOWN",
+      "source_timestamp": null,
+      "freshness_policy": null,
+      "retrieved_at": "2030-01-01T00:00:00Z",
+      "expected": "FRESHNESS_UNKNOWN"
+    },
+    {
+      "case_id": "SOURCE-ISOLATION-001",
+      "classification": "PARTIAL_SOURCE_FAILURE",
+      "sources": [
+        {
+          "source_id": "synthetic-A",
+          "result": "INACCESSIBLE"
+        },
+        {
+          "source_id": "synthetic-B",
+          "result": "AVAILABLE"
+        }
+      ],
+      "expected": "RETAIN_AVAILABLE_SOURCE_AND_REPORT_FAILURE"
+    }
+  ]
+}
