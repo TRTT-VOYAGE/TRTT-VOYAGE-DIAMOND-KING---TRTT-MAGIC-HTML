@@ -227,3 +227,21 @@ test("schema deprecation policy preserves consumer, evidence, and rollback gates
     assert.ok(policy.toLowerCase().includes(phrase.toLowerCase()), `policy missing required boundary: ${phrase}`);
   }
 });
+
+
+test("schema validator readiness contract distinguishes execution from design", () => {
+  const readiness = read("governance/spider-web/acceptance/SIRI-1364-SCHEMA-VALIDATOR-READINESS.md");
+  for (const phrase of [
+    "PROPOSED — NO VALIDATOR EXECUTED",
+    "Pin schema path, version, and content digest",
+    "Pin validator implementation/version",
+    "known-good and every documented negative fixture",
+    "PASS: pinned validator ran",
+    "NOT RUN: no execution evidence exists",
+    "BLOCKED: execution could not proceed",
+    "NOT TESTED",
+    "does not install a validator"
+  ]) {
+    assert.ok(readiness.toLowerCase().includes(phrase.toLowerCase()), `readiness contract missing boundary: ${phrase}`);
+  }
+});
