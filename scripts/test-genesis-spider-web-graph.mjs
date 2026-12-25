@@ -29,6 +29,10 @@ for (const node of graph.nodes) {
   }
 }
 assert.ok(ids.has(graph.root_node), "root node must exist");
+const roots = graph.nodes.filter((node) => node.parent_id === null);
+assert.equal(roots.length, 1, "graph must contain exactly one parentless root");
+assert.equal(roots[0].id, graph.root_node, "root_node must identify the only parentless root");
+assert.equal(roots[0].kind, "foundation", "root node must be a foundation node");
 
 for (const step of ledger.steps) {
   const node = graph.nodes.find((entry) => entry.id === step.id);
